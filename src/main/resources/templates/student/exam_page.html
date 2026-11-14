@@ -4,6 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <script th:src="@{/js/theme.js}"></script>
 
     <title th:text="${exam.title}">Online Exam</title>
 
@@ -53,8 +55,8 @@
             position: sticky;
             top: 0;
             z-index: 20;
-            background: var(--ink);
-            color: #fff;
+            background: var(--bar, var(--ink));
+            color: var(--on-ink, #fff);
             padding: .7rem 0;
         }
 
@@ -165,7 +167,7 @@
         .question-card {
             display: none;
             background: var(--surface);
-            border: 2px solid var(--ink);
+            border: 2px solid var(--edge, var(--ink));
             border-radius: 14px;
             padding: 1.1rem;
             scroll-margin-top: 76px;
@@ -217,7 +219,7 @@
 
         .option.selected {
             border-color: var(--brand);
-            background: #eef0ff;
+            background: var(--tint, #eef0ff);
         }
 
         .option:last-child {
@@ -226,8 +228,8 @@
 
         .form-msg {
             display: none;
-            background: #fdecea;
-            color: var(--bad);
+            background: var(--bad-bg, #fdecea);
+            color: var(--bad-text, var(--bad));
             border-radius: 10px;
             font-weight: 600;
             padding: .7rem .9rem;
@@ -273,14 +275,14 @@
         }
 
         .btn-ghost {
-            border: 2px solid var(--ink);
+            border: 2px solid var(--edge, var(--ink));
             color: var(--ink);
             background: transparent;
         }
 
         .btn-ghost:hover {
             background: var(--ink);
-            color: #fff;
+            color: var(--on-ink, #fff);
         }
 
         .btn-review {
@@ -296,7 +298,7 @@
 
         .btn-review.is-reviewed {
             background: var(--ink);
-            color: #fff;
+            color: var(--on-ink, #fff);
         }
 
         .nav-row button:disabled {
@@ -343,8 +345,8 @@
             height: 44px;
             border: 1.5px solid var(--bad);
             border-radius: 10px;
-            background: #fdecea;
-            color: var(--bad);
+            background: var(--bad-bg, #fdecea);
+            color: var(--bad-text, var(--bad));
             font-weight: 700;
             cursor: pointer;
         }
@@ -366,7 +368,7 @@
         .q-palette-btn.review {
             background: var(--review-bg);
             border-color: var(--review);
-            color: #92400e;
+            color: var(--review-ink, #92400e);
         }
 
         /* Both answered and reviewed */
@@ -427,8 +429,8 @@
             display: grid;
             place-items: center;
             border-radius: 15px;
-            background: #eeeeff;
-            color: var(--brand);
+            background: var(--tint, #eeeeff);
+            color: var(--brand-text, var(--brand));
             font-size: 1.7rem;
             margin-bottom: 1rem;
         }
@@ -439,8 +441,8 @@
         }
 
         .terms-check {
-            background: #f5f6ff;
-            border: 1px solid #dfe0ff;
+            background: var(--tint-soft, #f5f6ff);
+            border: 1px solid var(--tint-2, #dfe0ff);
             border-radius: 12px;
             padding: 1rem 1rem 1rem 2.5rem;
         }
@@ -451,9 +453,9 @@
         }
 
         .submit-warning {
-            background: #fff8e6;
-            color: #854d0e;
-            border: 1px solid #fde68a;
+            background: var(--note-bg, #fff8e6);
+            color: var(--note-ink, #854d0e);
+            border: 1px solid var(--note-line, #fde68a);
             padding: .9rem;
             border-radius: 10px;
             font-size: .9rem;
@@ -514,6 +516,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" th:href="@{/css/theme.css}">
 </head>
 
 <body>
@@ -647,10 +650,16 @@
             <span th:text="${#lists.size(questions)}">20</span>
         </span>
 
-        <span class="timer-wrap" aria-label="Time remaining">
-            <i class="bi bi-stopwatch" aria-hidden="true"></i>
-            <span id="timer" role="timer">--:--</span>
-        </span>
+        <div class="d-flex align-items-center gap-3">
+            <span class="timer-wrap" aria-label="Time remaining">
+                <i class="bi bi-stopwatch" aria-hidden="true"></i>
+                <span id="timer" role="timer">--:--</span>
+            </span>
+            <button type="button" class="exam-theme-btn" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+                <i class="bi bi-moon-stars-fill icon-to-dark" aria-hidden="true"></i>
+                <i class="bi bi-sun-fill icon-to-light" aria-hidden="true"></i>
+            </button>
+        </div>
     </div>
 </div>
 
@@ -868,7 +877,7 @@
                     </span>
 
                     <span>
-                        <i style="background:#fdecea;border:1px solid var(--bad)"></i>
+                        <i style="background:var(--bad-bg, #fdecea);border:1px solid var(--bad)"></i>
                         Not attempted
                     </span>
 

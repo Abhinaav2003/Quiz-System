@@ -4,6 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <script th:src="@{/js/theme.js}"></script>
     <title>Student Dashboard - Online Exam System</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -47,10 +49,10 @@
 
         /* Stats: three across, even on phones */
         .stat {
-            background: var(--surface); border: 2px solid var(--ink); border-radius: 14px;
+            background: var(--surface); border: 2px solid var(--edge, var(--ink)); border-radius: 14px;
             padding: .75rem .5rem; text-align: center; height: 100%;
         }
-        .stat i { color: var(--brand); font-size: 1.2rem; }
+        .stat i { color: var(--brand-text, var(--brand)); font-size: 1.2rem; }
         .stat-value { font-size: clamp(1.15rem, 5vw, 2rem); font-weight: 800; line-height: 1.15; margin-top: .15rem; }
         .stat-label { color: var(--muted); font-weight: 600; font-size: .85rem; }
 
@@ -60,7 +62,7 @@
             padding: 1rem; height: 100%;
         }
         .panel h2 { font-size: 1.15rem; margin-bottom: .75rem; display: flex; align-items: center; gap: .5rem; }
-        .panel h2 i { color: var(--brand); }
+        .panel h2 i { color: var(--brand-text, var(--brand)); }
 
         /* Available exams */
         .exam-list { list-style: none; padding: 0; margin: 0; }
@@ -77,17 +79,17 @@
         .btn-brand:hover { background: var(--brand-dark); color: #fff; }
         .btn-ghost {
             font-weight: 600; padding: .5rem 1rem; border-radius: 10px; min-height: 44px;
-            border: 2px solid var(--ink); color: var(--ink); background: transparent;
+            border: 2px solid var(--edge, var(--ink)); color: var(--ink); background: transparent;
             display: inline-flex; align-items: center; justify-content: center;
         }
-        .btn-ghost:hover { background: var(--ink); color: #fff; }
+        .btn-ghost:hover { background: var(--ink); color: var(--on-ink, #fff); }
 
         /* Chart */
         .chart-box { position: relative; height: 240px; } /* needed by Chart.js */
 
         /* Past results */
         .result-card {
-            background: var(--surface); border: 2px solid var(--ink); border-radius: 14px;
+            background: var(--surface); border: 2px solid var(--edge, var(--ink)); border-radius: 14px;
             padding: 1rem; height: 100%; display: flex; flex-direction: column; gap: .75rem;
         }
         .result-top { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; }
@@ -97,8 +99,8 @@
             flex: none; display: inline-flex; align-items: center; gap: .35rem;
             font-weight: 800; padding: .3rem .7rem; border-radius: 999px; white-space: nowrap;
         }
-        .pct.pass { background: #e8f6f0; color: var(--ok); }
-        .pct.fail { background: #fdecea; color: var(--bad); }
+        .pct.pass { background: var(--ok-bg, #e8f6f0); color: var(--ok-text, var(--ok)); }
+        .pct.fail { background: var(--bad-bg, #fdecea); color: var(--bad-text, var(--bad)); }
         .pct.na { background: var(--paper); color: var(--muted); }
         .result-score { color: var(--muted); font-weight: 600; }
         .result-score strong { color: var(--ink); }
@@ -116,6 +118,7 @@
         }
         @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
     </style>
+    <link rel="stylesheet" th:href="@{/css/theme.css}">
 </head>
 <body>
 
@@ -207,7 +210,7 @@
         </div>
 
         <!-- Past results -->
-        <h2 class="h5 mb-3"><i class="bi bi-check-circle-fill me-2" style="color: var(--ok);"></i>Your past results</h2>
+        <h2 class="h5 mb-3"><i class="bi bi-check-circle-fill me-2" style="color: var(--ok-text, var(--ok));"></i>Your past results</h2>
 
         <div class="row g-3">
             <div class="col-12 col-md-6 col-xl-4" th:each="result : ${pastResults}">
@@ -257,18 +260,25 @@
     const chartData = /*[[${chartData}]]*/ [];
 
     if (chartLabels && chartLabels.length > 0) {
-        new Chart(document.getElementById('scoreChart').getContext('2d'), {
+        const css = function (n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); };
+        const applyChartTheme = function () {
+            Chart.defaults.color = css('--muted');
+            Chart.defaults.borderColor = css('--line');
+        };
+        applyChartTheme();
+
+        const scoreChart = new Chart(document.getElementById('scoreChart').getContext('2d'), {
             type: 'line',
             data: {
                 labels: chartLabels,
                 datasets: [{
                     label: 'Score (%)',
                     data: chartData,
-                    backgroundColor: 'rgba(59, 63, 216, 0.12)',
-                    borderColor: '#3b3fd8',
+                    backgroundColor: css('--chart-fill-area'),
+                    borderColor: css('--chart-line'),
                     borderWidth: 3,
-                    pointBackgroundColor: '#3b3fd8',
-                    pointBorderColor: '#fff',
+                    pointBackgroundColor: css('--chart-line'),
+                    pointBorderColor: css('--chart-point-edge'),
                     pointRadius: 5,
                     pointHoverRadius: 7,
                     fill: true,
@@ -291,14 +301,30 @@
                     y: {
                         beginAtZero: true,
                         max: 100,
-                        ticks: { callback: function (value) { return value + '%'; } }
+                        ticks: { callback: function (value) { return value + '%'; }, color: css('--muted') },
+                        grid: { color: css('--line') }
                     },
                     x: {
                         grid: { display: false },
-                        ticks: { maxRotation: 45, autoSkip: true } // keeps long exam names readable on phones
+                        ticks: { maxRotation: 45, autoSkip: true, color: css('--muted') } // keeps long exam names readable on phones
                     }
                 }
             }
+        });
+
+        // Re-colour the chart when the theme is switched
+        document.addEventListener('themechange', function () {
+            applyChartTheme();
+            const ds = scoreChart.data.datasets[0];
+            ds.backgroundColor = css('--chart-fill-area');
+            ds.borderColor = css('--chart-line');
+            ds.pointBackgroundColor = css('--chart-line');
+            ds.pointBorderColor = css('--chart-point-edge');
+            const sc = scoreChart.options.scales;
+            sc.x.ticks.color = css('--muted');
+            sc.y.ticks.color = css('--muted');
+            sc.y.grid.color = css('--line');
+            scoreChart.update();
         });
     } else {
         // Nothing to draw yet: show a short message instead of a blank box

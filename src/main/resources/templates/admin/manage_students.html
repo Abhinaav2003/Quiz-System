@@ -7,6 +7,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <script th:src="@{/js/theme.js}"></script>
 
     <title>Manage Students - Online Exam System</title>
 
@@ -87,7 +89,7 @@
             border: 1.5px solid var(--line);
             border-radius: 10px;
             overflow: hidden;
-            background: #fff;
+            background: var(--surface, #fff);
         }
 
         .search-input-group:focus-within {
@@ -96,9 +98,9 @@
         }
 
         .search-input-group .input-group-text {
-            background: #fff;
+            background: var(--surface, #fff);
             border: 0;
-            color: var(--brand);
+            color: var(--brand-text, var(--brand));
             padding-left: 1rem;
         }
 
@@ -112,12 +114,12 @@
 
         .search-input-group .btn {
             border: 0;
-            background: #fff;
+            background: var(--surface, #fff);
             color: var(--muted);
         }
 
         .search-input-group .btn:hover {
-            color: var(--bad);
+            color: var(--bad-text, var(--bad));
         }
 
         .search-info {
@@ -131,7 +133,7 @@
 
         .student-card {
             background: var(--surface);
-            border: 2px solid var(--ink);
+            border: 2px solid var(--edge, var(--ink));
             border-radius: 14px;
             padding: 1rem;
             height: 100%;
@@ -185,7 +187,7 @@
         }
 
         .contact i {
-            color: var(--brand);
+            color: var(--brand-text, var(--brand));
             flex-shrink: 0;
         }
 
@@ -222,27 +224,27 @@
 
         .act:hover {
             border-color: var(--brand);
-            color: var(--brand);
+            color: var(--brand-text, var(--brand));
         }
 
         .act i {
-            color: var(--brand);
+            color: var(--brand-text, var(--brand));
             flex-shrink: 0;
         }
 
         .act-danger {
-            color: var(--bad);
-            border-color: #f0c4bf;
+            color: var(--bad-text, var(--bad));
+            border-color: var(--bad-line, #f0c4bf);
         }
 
         .act-danger i {
-            color: var(--bad);
+            color: var(--bad-text, var(--bad));
         }
 
         .act-danger:hover {
-            background: #fdecea;
+            background: var(--bad-bg, #fdecea);
             border-color: var(--bad);
-            color: var(--bad);
+            color: var(--bad-text, var(--bad));
         }
 
         /* Empty state */
@@ -263,7 +265,7 @@
         /* Password modal */
 
         .modal-content {
-            border: 2px solid var(--ink);
+            border: 2px solid var(--edge, var(--ink));
             border-radius: 14px;
         }
 
@@ -305,14 +307,14 @@
             font-weight: 600;
             padding: .7rem 1.2rem;
             border-radius: 10px;
-            border: 2px solid var(--ink);
+            border: 2px solid var(--edge, var(--ink));
             color: var(--ink);
             background: transparent;
         }
 
         .btn-ghost:hover {
             background: var(--ink);
-            color: #fff;
+            color: var(--on-ink, #fff);
         }
 
         .modal-footer {
@@ -346,6 +348,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" th:href="@{/css/theme.css}">
 </head>
 
 <body>

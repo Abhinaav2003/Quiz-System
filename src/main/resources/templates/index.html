@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <script th:src="@{/js/theme.js}"></script>
 
     <meta name="description"
           content="Take timed exams, get instant results, and manage tests in one place.">
@@ -95,7 +97,7 @@
                     rgba(95, 97, 255, .12), transparent 35%),
                 radial-gradient(ellipse at 5% 90%,
                     rgba(117, 91, 255, .08), transparent 35%),
-                #fff;
+                var(--surface, #fff);
             border-bottom: 1px solid var(--line);
         }
 
@@ -127,8 +129,8 @@
             align-items: center;
             gap: 9px;
             background: var(--brand-light);
-            color: var(--brand);
-            border: 1px solid #ddddff;
+            color: var(--brand-text, var(--brand));
+            border: 1px solid var(--tint-2, #ddddff);
             padding: 7px 14px;
             border-radius: 50px;
             font-size: .78rem;
@@ -152,7 +154,7 @@
         }
 
         .highlight {
-            color: var(--brand);
+            color: var(--brand-text, var(--brand));
         }
 
         .hero .lead {
@@ -197,15 +199,15 @@
         }
 
         .btn-ghost {
-            background: #fff;
+            background: var(--surface, #fff);
             color: var(--ink);
             border: 1px solid var(--line);
         }
 
         .btn-ghost:hover {
             background: var(--brand-light);
-            color: var(--brand);
-            border-color: #c9caff;
+            color: var(--brand-text, var(--brand));
+            border-color: var(--tint-2, #c9caff);
             transform: translateY(-2px);
         }
 
@@ -219,7 +221,7 @@
         }
 
         .trust-line i {
-            color: var(--ok);
+            color: var(--ok-text, var(--ok));
             font-size: 1.05rem;
             flex-shrink: 0;
         }
@@ -241,7 +243,7 @@
             width: 90px;
             height: 90px;
             border-radius: 25px;
-            background: #dfe0ff;
+            background: var(--tint-2, #dfe0ff);
             transform: rotate(12deg);
             z-index: 0;
         }
@@ -277,7 +279,7 @@
             width: 41px;
             height: 41px;
             flex: 0 0 41px;
-            color: var(--brand);
+            color: var(--brand-text, var(--brand));
             background: var(--brand-light);
             border-radius: 12px;
             font-size: 1.25rem;
@@ -299,8 +301,8 @@
             align-items: center;
             gap: 6px;
             white-space: nowrap;
-            background: #fff2e6;
-            color: #b54708;
+            background: var(--warn-bg, #fff2e6);
+            color: var(--warn-ink, #b54708);
             padding: 6px 9px;
             border-radius: 8px;
             font-size: .8rem;
@@ -309,7 +311,7 @@
 
         .question-progress {
             height: 5px;
-            background: #eceef6;
+            background: var(--soft, #eceef6);
             border-radius: 10px;
             overflow: hidden;
             margin-bottom: 17px;
@@ -342,7 +344,7 @@
             gap: 11px;
             width: 100%;
             text-align: left;
-            background: #fff;
+            background: var(--surface, #fff);
             border: 1px solid var(--line);
             border-radius: 10px;
             padding: 8px 11px;
@@ -357,7 +359,7 @@
 
         .option:hover:not(:disabled) {
             border-color: var(--brand);
-            background: #f9f9ff;
+            background: var(--tint-soft, #f9f9ff);
             transform: translateX(2px);
         }
 
@@ -371,15 +373,15 @@
             place-items: center;
             flex: 0 0 25px;
             height: 25px;
-            border: 1px solid #d6d9e5;
+            border: 1px solid var(--line-strong, #d6d9e5);
             border-radius: 7px;
             font-size: .75rem;
             font-weight: 800;
         }
 
         .option.correct {
-            border-color: #72d5ad;
-            background: #edfbf5;
+            border-color: var(--ok-line, #72d5ad);
+            background: var(--ok-bg-2, #edfbf5);
         }
 
         .option.correct .bubble {
@@ -389,8 +391,8 @@
         }
 
         .option.wrong {
-            border-color: #f2a7a1;
-            background: #fff3f2;
+            border-color: var(--bad-line-2, #f2a7a1);
+            background: var(--bad-bg-2, #fff3f2);
         }
 
         .option.wrong .bubble {
@@ -421,7 +423,7 @@
         }
 
         .sample-foot i {
-            color: var(--brand);
+            color: var(--brand-text, var(--brand));
         }
 
         /* FOOTER */
@@ -430,7 +432,7 @@
             position: relative;
             z-index: 2;
             flex: 0 0 auto;
-            background: #fff;
+            background: var(--surface, #fff);
             border-top: 1px solid var(--line);
             padding: 9px 0;
             color: var(--muted);
@@ -447,7 +449,7 @@
         }
 
         .footer-brand i {
-            color: var(--brand);
+            color: var(--brand-text, var(--brand));
             font-size: 1.1rem;
         }
 
@@ -633,6 +635,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" th:href="@{/css/theme.css}">
 </head>
 
 <body>

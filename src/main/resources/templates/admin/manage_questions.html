@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <script th:src="@{/js/theme.js}"></script>
     <title>Manage questions - Online Exam System</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -30,7 +32,7 @@
         :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 
         .page { padding: 1.5rem 0 2.5rem; }
-        .back-link a { color: var(--brand); font-weight: 600; text-decoration: none; display: inline-block; padding: .25rem 0; }
+        .back-link a { color: var(--brand-text, var(--brand)); font-weight: 600; text-decoration: none; display: inline-block; padding: .25rem 0; }
         .back-link a:hover { text-decoration: underline; }
 
         .page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin: .5rem 0 1.25rem; }
@@ -46,12 +48,12 @@
 
         /* One card per question */
         .q-card {
-            background: var(--surface); border: 2px solid var(--ink); border-radius: 14px;
+            background: var(--surface); border: 2px solid var(--edge, var(--ink)); border-radius: 14px;
             padding: 1rem; height: 100%; display: flex; flex-direction: column;
         }
         .q-text { font-weight: 600; font-size: 1.05rem; margin: 0 0 .75rem; overflow-wrap: anywhere; }
         .q-meta { display: flex; flex-wrap: wrap; gap: .25rem 1rem; color: var(--muted); font-weight: 600; margin-bottom: 1rem; }
-        .q-meta i { color: var(--brand); margin-right: .3rem; }
+        .q-meta i { color: var(--brand-text, var(--brand)); margin-right: .3rem; }
 
         .actions { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: auto; }
         .act {
@@ -60,11 +62,11 @@
             border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface);
             color: var(--ink); font-weight: 600; text-decoration: none; padding: .4rem .5rem;
         }
-        .act:hover { border-color: var(--brand); color: var(--brand); }
-        .act i { color: var(--brand); }
-        .act-danger { color: var(--bad); border-color: #f0c4bf; }
-        .act-danger i { color: var(--bad); }
-        .act-danger:hover { background: #fdecea; border-color: var(--bad); color: var(--bad); }
+        .act:hover { border-color: var(--brand); color: var(--brand-text, var(--brand)); }
+        .act i { color: var(--brand-text, var(--brand)); }
+        .act-danger { color: var(--bad-text, var(--bad)); border-color: var(--bad-line, #f0c4bf); }
+        .act-danger i { color: var(--bad-text, var(--bad)); }
+        .act-danger:hover { background: var(--bad-bg, #fdecea); border-color: var(--bad); color: var(--bad-text, var(--bad)); }
 
         .empty {
             background: var(--surface); border: 2px dashed var(--line); border-radius: 14px;
@@ -76,6 +78,7 @@
             .q-card { padding: 1.25rem; }
         }
     </style>
+    <link rel="stylesheet" th:href="@{/css/theme.css}">
 </head>
 <body>
 

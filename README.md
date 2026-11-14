@@ -71,6 +71,7 @@ The platform covers the full examination lifecycle: exam and question management
 - Personalized dashboard
 - Online examinations with a question palette for easy navigation
 - Timed exams with automatic submission when time expires
+- Light and dark themes: follows the device setting, with a toggle in the navbar and on the exam page that remembers your choice
 - Score, percentage, and pass/fail status after submission
 - Review of submitted answers and correct answers, where enabled
 - Profile management, including profile picture and password change

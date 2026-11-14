@@ -1,0 +1,178 @@
+/* =========================================================================
+   Online Exam System - light / dark theme
+
+   Every page defines its own design tokens in an inline :root block
+   (--ink, --paper, --surface, --brand ...). This file:
+
+     1. Adds the extra tokens that used to be hard-coded hex values
+        (tinted backgrounds, status colours, chart colours ...).
+        The light values below match the original look.
+     2. Overrides ALL tokens for  html[data-bs-theme="dark"].
+        "html[...]" (specificity 0,1,1) beats a page's ":root" (0,1,0),
+        so this file wins no matter where it is loaded.
+     3. Re-maps Bootstrap 5.3's own variables so stock components
+        (forms, dropdowns, alerts, close buttons) match the dark palette.
+
+   The theme is set by /js/theme.js via the data-bs-theme attribute.
+   ========================================================================= */
+
+/* ---------- 1. Extra tokens - LIGHT (original look) ---------- */
+:root {
+    --on-ink: #fff;            /* text on a var(--ink) background (ghost-button hover) */
+    --bar: #101828;            /* always-dark top bars (exam bar)                       */
+    --edge: var(--ink);        /* strong 2px card / input borders                       */
+    --line-strong: #d6d9e5;
+
+    --brand-text: #3b3fd8;     /* brand colour when used as TEXT / icons                */
+    --ok-text:  #12805c;
+    --bad-text: #b42318;
+
+    --ok-bg:   #e8f6f0;  --ok-bg-2:  #edfbf5;  --ok-line:  #72d5ad;
+    --bad-bg:  #fdecea;  --bad-bg-2: #fff3f2;  --bad-line: #f0c4bf;  --bad-line-2: #f2a7a1;
+
+    --soft:       #eef0f5;     /* neutral chip / track background */
+    --tint:       #eeeeff;     /* soft brand tint                 */
+    --tint-soft:  #f5f6ff;
+    --tint-2:     #dfe0ff;
+    --tint-ink:   #3730a3;
+
+    --warn-bg: #fff2e6;  --warn-ink: #b54708;
+    --note-bg: #fff8e6;  --note-ink: #854d0e;  --note-line: #fde68a;
+    --review-ink: #92400e;
+
+    --chart-line: #3b3fd8;
+    --chart-fill-bar:  rgba(59, 63, 216, .25);
+    --chart-fill-area: rgba(59, 63, 216, .12);
+    --chart-point-edge: #fff;
+}
+
+/* ---------- 2. DARK palette ---------- */
+html[data-bs-theme="dark"] {
+    --ink:     #e7eaf3;
+    --muted:   #9ba5c0;
+    --paper:   #0b1120;
+    --surface: #131b2e;
+    --line:    #2a3550;
+
+    --brand:       #4f53e6;    /* white text on this = 5.6:1 */
+    --brand-dark:  #3d41cc;
+    --brand-light: #1d2347;    /* index.html token */
+    --brand-text:  #a3a6ff;    /* 7.7:1 on --surface         */
+
+    --ok:        #12805c;
+    --ok-dark:   #0d6347;
+    --ok-text:   #3ddc97;
+    --bad:       #d92d20;
+    --bad-text:  #ff8d84;
+
+    --on-ink: #0b1120;
+    --bar:    #0a0f1d;
+    --edge:   #5b6788;
+    --line-strong: #3a4668;
+
+    --ok-bg:  rgba(61, 220, 151, .14);  --ok-bg-2:  rgba(61, 220, 151, .10);  --ok-line:  rgba(61, 220, 151, .45);
+    --bad-bg: rgba(217, 45, 32, .18);   --bad-bg-2: rgba(217, 45, 32, .12);   --bad-line: rgba(255, 141, 132, .40);  --bad-line-2: rgba(255, 141, 132, .50);
+
+    --soft:      #1c2540;
+    --tint:      rgba(125, 130, 255, .16);
+    --tint-soft: rgba(125, 130, 255, .08);
+    --tint-2:    rgba(125, 130, 255, .28);
+    --tint-ink:  #c7c9ff;
+
+    --warn-bg: rgba(251, 146, 60, .16);  --warn-ink: #fdba74;
+    --note-bg: rgba(250, 204, 21, .10);  --note-ink: #fde68a;  --note-line: rgba(250, 204, 21, .35);
+    --review-ink: #fcd34d;
+    --review-bg:  rgba(217, 119, 6, .24);   /* exam_page.html token */
+
+    --chart-line: #8f93ff;
+    --chart-fill-bar:  rgba(143, 147, 255, .30);
+    --chart-fill-area: rgba(143, 147, 255, .16);
+    --chart-point-edge: #131b2e;
+
+    /* ---------- 3. Bootstrap 5.3 variables ---------- */
+    --bs-body-bg: var(--paper);
+    --bs-body-color: var(--ink);
+    --bs-emphasis-color: #fff;
+    --bs-secondary-color: var(--muted);
+    --bs-secondary-bg: var(--soft);
+    --bs-tertiary-bg: var(--soft);
+    --bs-border-color: var(--line);
+    --bs-link-color: var(--brand-text);
+    --bs-link-hover-color: #c7c9ff;
+
+    --bs-dropdown-bg: var(--surface);
+    --bs-dropdown-border-color: var(--line);
+    --bs-dropdown-link-color: var(--ink);
+    --bs-dropdown-link-hover-color: var(--ink);
+    --bs-dropdown-link-hover-bg: var(--soft);
+    --bs-dropdown-divider-bg: var(--line);
+    --bs-dropdown-header-color: var(--muted);
+}
+
+/* ---------- Dark: component fixes ---------- */
+
+/* Inputs: dark field on a slightly lighter card, with a clear border */
+html[data-bs-theme="dark"] .form-control,
+html[data-bs-theme="dark"] .form-select {
+    background-color: var(--paper);
+    border-color: var(--line-strong);
+    color: var(--ink);
+}
+html[data-bs-theme="dark"] .form-control::placeholder { color: #6f7a97; }
+html[data-bs-theme="dark"] .form-control:focus,
+html[data-bs-theme="dark"] .form-select:focus {
+    background-color: var(--paper);
+    border-color: var(--brand-text);
+    box-shadow: 0 0 0 .2rem rgba(125, 130, 255, .28);
+}
+html[data-bs-theme="dark"] .form-control:disabled,
+html[data-bs-theme="dark"] .form-control[readonly] { background-color: var(--soft); color: var(--muted); }
+
+/* Autofill keeps a readable background */
+html[data-bs-theme="dark"] input:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 100px var(--paper) inset;
+    -webkit-text-fill-color: var(--ink);
+}
+
+/* The top bar of the exam page stays dark in both themes */
+html[data-bs-theme="dark"] .exam-bar { background: var(--bar); border-bottom: 1px solid var(--line); }
+
+/* Modals (exam terms, confirmations) use the card surface */
+html[data-bs-theme="dark"] .modal {
+    --bs-modal-bg: var(--surface);
+    --bs-modal-color: var(--ink);
+    --bs-modal-border-color: var(--line);
+    --bs-modal-header-border-color: var(--line);
+    --bs-modal-footer-border-color: var(--line);
+}
+
+/* Soft separation between page and card shadows (shadows vanish on dark) */
+html[data-bs-theme="dark"] .sample,
+html[data-bs-theme="dark"] .panel,
+html[data-bs-theme="dark"] .form-card { box-shadow: none; }
+
+/* Avatars and uploaded images with transparent backgrounds */
+html[data-bs-theme="dark"] img.avatar,
+html[data-bs-theme="dark"] .avatar-option img { background: var(--soft); }
+
+/* Native scrollbars / date pickers follow the theme */
+html[data-bs-theme="dark"] { color-scheme: dark; }
+html[data-bs-theme="light"] { color-scheme: light; }
+
+/* ---------- Theme toggle button on the exam page ---------- */
+.exam-theme-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 38px; height: 38px; padding: 0;
+    color: #fff; background: transparent;
+    border: 1px solid rgba(255, 255, 255, .35); border-radius: 10px;
+    cursor: pointer; transition: background .2s;
+}
+.exam-theme-btn:hover { background: rgba(255, 255, 255, .14); }
+.exam-theme-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.exam-theme-btn .icon-to-light { display: none; }
+html[data-bs-theme="dark"] .exam-theme-btn .icon-to-dark  { display: none; }
+html[data-bs-theme="dark"] .exam-theme-btn .icon-to-light { display: inline; }
+
+@media (prefers-reduced-motion: reduce) {
+    .exam-theme-btn { transition: none; }
+}

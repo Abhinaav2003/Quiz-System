@@ -56,6 +56,19 @@
         .site-nav .nav-cta { background: var(--brand); color: #fff; }
         .site-nav .nav-cta:hover { background: var(--brand-dark); color: #fff; }
 
+        /* Light / dark theme toggle */
+        .site-nav .theme-toggle { display: inline-flex; align-items: center; background: none; border: 0; cursor: pointer; }
+        .site-nav .theme-toggle .icon-to-light { display: none; }
+        html[data-bs-theme="dark"] .site-nav .theme-toggle .icon-to-dark { display: none; }
+        html[data-bs-theme="dark"] .site-nav .theme-toggle .icon-to-light { display: inline; }
+        .site-nav .theme-toggle i { font-size: 1.05rem; }
+        .site-nav .theme-toggle:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+        /* Dark theme: slightly deeper bar with a hairline so it separates from the page */
+        html[data-bs-theme="dark"] .site-nav { --ink: #0a0f1d; border-bottom: 1px solid #222c47; }
+        html[data-bs-theme="dark"] .site-nav .dropdown-header { color: var(--muted); }
+        html[data-bs-theme="dark"] .site-nav .dropdown-menu { box-shadow: 0 10px 30px rgba(0, 0, 0, .45); }
+
         /* Phones and tablets: menu is stacked, so give it some room */
         @media (max-width: 991.98px) {
             .site-nav .navbar-collapse { padding-top: .5rem; }
@@ -100,6 +113,16 @@
             </ul>
 
             <ul class="navbar-nav ms-auto align-items-lg-center">
+                <!-- Theme toggle (visible to everyone) -->
+                <li class="nav-item">
+                    <button type="button" class="nav-link theme-toggle" data-theme-toggle
+                            aria-label="Switch to dark theme" title="Switch to dark theme">
+                        <i class="bi bi-moon-stars-fill icon-to-dark" aria-hidden="true"></i>
+                        <i class="bi bi-sun-fill icon-to-light" aria-hidden="true"></i>
+                        <span class="theme-toggle-label d-lg-none ms-2">Dark theme</span>
+                    </button>
+                </li>
+
                 <!-- Guests -->
                 <li class="nav-item" sec:authorize="!isAuthenticated()">
                     <a class="nav-link" th:href="@{/login}">Log in</a>

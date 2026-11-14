@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <script th:src="@{/js/theme.js}"></script>
     <title>Create exam - Online Exam System</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -33,7 +35,7 @@
 
         .form-card {
             background: var(--surface);
-            border: 2px solid var(--ink);
+            border: 2px solid var(--edge, var(--ink));
             border-radius: 14px;
             padding: 1.5rem;
             max-width: 520px;
@@ -52,7 +54,7 @@
         }
         .form-control:focus { border-color: var(--brand); box-shadow: 0 0 0 .2rem rgba(59, 63, 216, .2); }
         .form-control.is-invalid { border-color: var(--bad); }
-        .field-error { color: var(--bad); font-weight: 600; margin: .35rem 0 0; font-size: .95rem; }
+        .field-error { color: var(--bad-text, var(--bad)); font-weight: 600; margin: .35rem 0 0; font-size: .95rem; }
 
         .btn-brand {
             background: var(--brand); color: #fff; font-weight: 600;
@@ -61,7 +63,7 @@
         .btn-brand:hover { background: var(--brand-dark); color: #fff; }
 
         .back-link { max-width: 520px; margin: 0 auto 1rem; }
-        .back-link a { color: var(--brand); font-weight: 600; text-decoration: none; display: inline-block; padding: .25rem 0; }
+        .back-link a { color: var(--brand-text, var(--brand)); font-weight: 600; text-decoration: none; display: inline-block; padding: .25rem 0; }
         .back-link a:hover { text-decoration: underline; }
 
         @media (min-width: 576px) {
@@ -69,6 +71,7 @@
             .form-card { padding: 2rem; }
         }
     </style>
+    <link rel="stylesheet" th:href="@{/css/theme.css}">
 </head>
 <body>
 

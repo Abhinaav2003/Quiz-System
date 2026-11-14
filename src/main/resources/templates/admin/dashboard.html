@@ -4,6 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <script th:src="@{/js/theme.js}"></script>
     <title>Admin Dashboard - Online Exam System</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -34,10 +36,10 @@
 
         /* Stat cards */
         .stat {
-            background: var(--surface); border: 2px solid var(--ink); border-radius: 14px;
+            background: var(--surface); border: 2px solid var(--edge, var(--ink)); border-radius: 14px;
             padding: .9rem 1rem; height: 100%;
         }
-        .stat-top { display: flex; justify-content: space-between; align-items: center; color: var(--brand); font-size: 1.3rem; }
+        .stat-top { display: flex; justify-content: space-between; align-items: center; color: var(--brand-text, var(--brand)); font-size: 1.3rem; }
         .stat-value { font-size: clamp(1.6rem, 6vw, 2.2rem); font-weight: 800; line-height: 1.1; margin-top: .25rem; }
         .stat-label { color: var(--muted); font-weight: 600; font-size: .95rem; }
 
@@ -57,8 +59,8 @@
             display: flex; align-items: center; gap: .75rem; min-height: 52px; /* easy to tap */
             color: var(--ink); text-decoration: none; font-weight: 600;
         }
-        .action-list a:hover { color: var(--brand); }
-        .action-list i { color: var(--brand); font-size: 1.2rem; }
+        .action-list a:hover { color: var(--brand-text, var(--brand)); }
+        .action-list i { color: var(--brand-text, var(--brand)); font-size: 1.2rem; }
 
         @media (min-width: 576px) {
             .page { padding: 2.5rem 0 3rem; }
@@ -67,6 +69,7 @@
         }
         @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
     </style>
+    <link rel="stylesheet" th:href="@{/css/theme.css}">
 </head>
 <body>
 
@@ -145,15 +148,22 @@
     const chartData = /*[[${chartData}]]*/ [];
 
     if (chartLabels && chartLabels.length > 0) {
-        new Chart(document.getElementById('submissionsChart').getContext('2d'), {
+        const css = function (n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); };
+        const applyChartTheme = function () {
+            Chart.defaults.color = css('--muted');
+            Chart.defaults.borderColor = css('--line');
+        };
+        applyChartTheme();
+
+        const submissionsChart = new Chart(document.getElementById('submissionsChart').getContext('2d'), {
             type: 'bar',
             data: {
                 labels: chartLabels,
                 datasets: [{
                     label: '# of submissions',
                     data: chartData,
-                    backgroundColor: 'rgba(59, 63, 216, 0.25)',
-                    borderColor: 'rgba(59, 63, 216, 1)',
+                    backgroundColor: css('--chart-fill-bar'),
+                    borderColor: css('--chart-line'),
                     borderWidth: 1,
                     borderRadius: 4
                 }]
@@ -163,13 +173,26 @@
                 maintainAspectRatio: false,
                 plugins: { legend: { display: false } },
                 scales: {
-                    y: { beginAtZero: true, ticks: { stepSize: 1 } },
+                    y: { beginAtZero: true, ticks: { stepSize: 1, color: css('--muted') }, grid: { color: css('--line') } },
                     x: {
                         grid: { display: false },
-                        ticks: { maxRotation: 45, autoSkip: true } // keeps long exam names readable on phones
+                        ticks: { maxRotation: 45, autoSkip: true, color: css('--muted') } // keeps long exam names readable on phones
                     }
                 }
             }
+        });
+
+        // Re-colour the chart when the theme is switched
+        document.addEventListener('themechange', function () {
+            applyChartTheme();
+            const ds = submissionsChart.data.datasets[0];
+            ds.backgroundColor = css('--chart-fill-bar');
+            ds.borderColor = css('--chart-line');
+            const sc = submissionsChart.options.scales;
+            sc.x.ticks.color = css('--muted');
+            sc.y.ticks.color = css('--muted');
+            sc.y.grid.color = css('--line');
+            submissionsChart.update();
         });
     } else {
         // Nothing to draw yet: show a short message instead of a blank box

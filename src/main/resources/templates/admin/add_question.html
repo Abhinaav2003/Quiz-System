@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <script th:src="@{/js/theme.js}"></script>
     <title>Add Question - Online Exam System</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
@@ -54,7 +56,7 @@
 
         .form-card {
             background: var(--surface);
-            border: 2px solid var(--ink);
+            border: 2px solid var(--edge, var(--ink));
             border-radius: 14px;
             padding: 1.25rem;
             max-width: 720px;
@@ -82,7 +84,7 @@
         }
 
         .field-error {
-            color: var(--bad);
+            color: var(--bad-text, var(--bad));
             font-weight: 600;
             margin: .35rem 0 0;
             font-size: .95rem;
@@ -113,7 +115,7 @@
             font-weight: 600;
             padding: .6rem 1rem;
             border-radius: 10px;
-            border: 2px solid var(--ink);
+            border: 2px solid var(--edge, var(--ink));
             color: var(--ink);
             background: transparent;
             text-decoration: none;
@@ -121,7 +123,7 @@
 
         .btn-ghost:hover {
             background: var(--ink);
-            color: #fff;
+            color: var(--on-ink, #fff);
         }
 
         .alert {
@@ -139,6 +141,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" th:href="@{/css/theme.css}">
 </head>
 
 <body>

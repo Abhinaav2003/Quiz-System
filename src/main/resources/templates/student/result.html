@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <script th:src="@{/js/theme.js}"></script>
     <title>Exam submitted - Online Exam System</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -33,12 +35,12 @@
         .page { padding: 1.5rem 0 2.5rem; }
 
         .result-card {
-            background: var(--surface); border: 2px solid var(--ink); border-radius: 14px;
+            background: var(--surface); border: 2px solid var(--edge, var(--ink)); border-radius: 14px;
             padding: 1.5rem 1.25rem; max-width: 520px; margin-inline: auto; text-align: center;
         }
         .result-icon { font-size: 3.5rem; line-height: 1; }
-        .result-icon.pass { color: var(--ok); }
-        .result-icon.fail { color: var(--bad); }
+        .result-icon.pass { color: var(--ok-text, var(--ok)); }
+        .result-icon.fail { color: var(--bad-text, var(--bad)); }
         .result-card h1 { font-size: clamp(1.5rem, 6vw, 2rem); margin: .75rem 0 .25rem; }
         .result-card .lead { color: var(--muted); font-size: 1.05rem; margin: 0; }
         .result-card hr { border-color: var(--line); opacity: 1; margin: 1.25rem 0; }
@@ -57,8 +59,8 @@
 
         .score-label { color: var(--muted); font-weight: 600; margin: 0; }
         .score-display { font-size: clamp(2.6rem, 12vw, 3.5rem); font-weight: 800; line-height: 1.1; }
-        .score-display.pass { color: var(--ok); }
-        .score-display.fail { color: var(--bad); }
+        .score-display.pass { color: var(--ok-text, var(--ok)); }
+        .score-display.fail { color: var(--bad-text, var(--bad)); }
         .score-raw { color: var(--muted); font-size: 1.15rem; font-weight: 600; }
         .pass-mark { color: var(--muted); font-size: .9rem; margin: .5rem 0 0; }
 
@@ -73,14 +75,15 @@
         }
         .btn-brand { background: var(--brand); color: #fff; border: 0; }
         .btn-brand:hover { background: var(--brand-dark); color: #fff; }
-        .btn-ghost { border: 2px solid var(--ink); color: var(--ink); background: transparent; }
-        .btn-ghost:hover { background: var(--ink); color: #fff; }
+        .btn-ghost { border: 2px solid var(--edge, var(--ink)); color: var(--ink); background: transparent; }
+        .btn-ghost:hover { background: var(--ink); color: var(--on-ink, #fff); }
 
         @media (min-width: 576px) {
             .page { padding: 3rem 0; }
             .result-card { padding: 2rem; }
         }
     </style>
+    <link rel="stylesheet" th:href="@{/css/theme.css}">
 </head>
 <body>
 

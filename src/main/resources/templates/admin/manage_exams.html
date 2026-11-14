@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <script th:src="@{/js/theme.js}"></script>
 
     <title>Manage Exams - Online Exam System</title>
 
@@ -75,7 +77,7 @@
 
         .exam-card {
             background: var(--surface);
-            border: 2px solid var(--ink);
+            border: 2px solid var(--edge, var(--ink));
             border-radius: 14px;
             padding: 1rem;
             height: 100%;
@@ -99,7 +101,7 @@
         }
 
         .exam-meta i {
-            color: var(--brand);
+            color: var(--brand-text, var(--brand));
             margin-right: .3rem;
         }
 
@@ -129,11 +131,11 @@
 
         .act:hover {
             border-color: var(--brand);
-            color: var(--brand);
+            color: var(--brand-text, var(--brand));
         }
 
         .act i {
-            color: var(--brand);
+            color: var(--brand-text, var(--brand));
         }
 
         .act-wide {
@@ -141,18 +143,18 @@
         }
 
         .act-danger {
-            color: var(--bad);
-            border-color: #f0c4bf;
+            color: var(--bad-text, var(--bad));
+            border-color: var(--bad-line, #f0c4bf);
         }
 
         .act-danger i {
-            color: var(--bad);
+            color: var(--bad-text, var(--bad));
         }
 
         .act-danger:hover {
-            background: #fdecea;
+            background: var(--bad-bg, #fdecea);
             border-color: var(--bad);
-            color: var(--bad);
+            color: var(--bad-text, var(--bad));
         }
 
         .delete-form {
@@ -193,6 +195,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" th:href="@{/css/theme.css}">
 </head>
 
 <body>

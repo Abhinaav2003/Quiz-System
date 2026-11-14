@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <script th:src="@{/js/theme.js}"></script>
     <title th:text="|Review: ${exam.title}|">Review exam</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -33,12 +35,12 @@
         .page { padding: 1.5rem 0 2.5rem; }
         .narrow { max-width: 760px; margin-inline: auto; }
 
-        .back-link a { color: var(--brand); font-weight: 600; text-decoration: none; display: inline-block; padding: .25rem 0; }
+        .back-link a { color: var(--brand-text, var(--brand)); font-weight: 600; text-decoration: none; display: inline-block; padding: .25rem 0; }
         .back-link a:hover { text-decoration: underline; }
 
         /* Summary */
         .summary {
-            background: var(--surface); border: 2px solid var(--ink); border-radius: 14px;
+            background: var(--surface); border: 2px solid var(--edge, var(--ink)); border-radius: 14px;
             padding: 1.25rem; margin: .5rem 0 1.25rem;
             display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;
         }
@@ -46,18 +48,18 @@
         .summary .sub { color: var(--muted); margin: .15rem 0 0; }
         .score-label { color: var(--muted); font-weight: 600; margin: 0; }
         .score-value { font-size: 2.25rem; font-weight: 800; line-height: 1.1; display: inline-flex; align-items: center; gap: .4rem; }
-        .score-value.pass { color: var(--ok); }
-        .score-value.fail { color: var(--bad); }
+        .score-value.pass { color: var(--ok-text, var(--ok)); }
+        .score-value.fail { color: var(--bad-text, var(--bad)); }
         .score-pct { color: var(--muted); font-weight: 600; }
 
         /* Legend */
         .legend { display: flex; flex-wrap: wrap; gap: .35rem 1.25rem; color: var(--muted); font-size: .9rem; margin-bottom: 1rem; }
-        .legend i.ok { color: var(--ok); }
-        .legend i.bad { color: var(--bad); }
+        .legend i.ok { color: var(--ok-text, var(--ok)); }
+        .legend i.bad { color: var(--bad-text, var(--bad)); }
 
         /* Question */
         .question-card {
-            background: var(--surface); border: 2px solid var(--ink); border-radius: 14px;
+            background: var(--surface); border: 2px solid var(--edge, var(--ink)); border-radius: 14px;
             padding: 1.1rem; margin-bottom: 1rem;
         }
         .q-head { color: var(--muted); font-weight: 700; margin: 0 0 .4rem; }
@@ -72,13 +74,13 @@
         }
         .review-option:last-of-type { margin-bottom: 0; }
         .review-option .opt-icon { flex: none; font-size: 1.15rem; line-height: 1.4; color: var(--muted); }
-        .review-option.correct { border-color: var(--ok); background: #e8f6f0; }
-        .review-option.correct .opt-icon { color: var(--ok); }
-        .review-option.wrong { border-color: var(--bad); background: #fdecea; }
-        .review-option.wrong .opt-icon { color: var(--bad); }
+        .review-option.correct { border-color: var(--ok); background: var(--ok-bg, #e8f6f0); }
+        .review-option.correct .opt-icon { color: var(--ok-text, var(--ok)); }
+        .review-option.wrong { border-color: var(--bad); background: var(--bad-bg, #fdecea); }
+        .review-option.wrong .opt-icon { color: var(--bad-text, var(--bad)); }
         .tag { display: block; font-size: .875rem; font-weight: 800; margin-top: .15rem; }
-        .correct .tag { color: var(--ok); }
-        .wrong .tag { color: var(--bad); }
+        .correct .tag { color: var(--ok-text, var(--ok)); }
+        .wrong .tag { color: var(--bad-text, var(--bad)); }
 
         .unanswered {
             color: var(--muted); font-style: italic; margin: .9rem 0 0;
@@ -98,6 +100,7 @@
             .summary { padding: 1.5rem; }
         }
     </style>
+    <link rel="stylesheet" th:href="@{/css/theme.css}">
 </head>
 <body>
 
