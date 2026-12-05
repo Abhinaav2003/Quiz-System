@@ -7,81 +7,119 @@
     <script th:src="@{/js/theme.js}"></script>
     <title>Exam submitted - Online Exam System</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap"
+          rel="stylesheet">
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <style>
+        /* Same tokens as the other pages, so theme.css keeps working in dark mode. */
         :root {
-            --ink: #101828;
-            --muted: #475467;
-            --paper: #f3f5f9;
-            --surface: #ffffff;
-            --brand: #3b3fd8;
-            --brand-dark: #2b2fb0;
-            --ok: #12805c;
-            --bad: #b42318;
-            --line: #d9deea;
+            --ink: #23262b;
+            --muted: #5d636b;
+            --paper: #eceee9;
+            --surface: #fbfbf8;
+            --brand: #1d6f5f;
+            --brand-dark: #14554a;
+            --brand-light: #dcebe6;
+            --ok: #1d6f5f;
+            --bad: #b3261e;
+            --line: #d3d7d0;
         }
 
         body {
-            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            font-family: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
             color: var(--ink);
             background: var(--paper);
             min-height: 100vh;
+            line-height: 1.55;
         }
-        h1 { font-weight: 800; letter-spacing: -0.02em; }
+        h1 { font-weight: 700; letter-spacing: -0.01em; }
         :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 
         .page { padding: 1.5rem 0 2.5rem; }
 
+        /* The returned sheet: timing marks down the edge, result written on it */
         .result-card {
-            background: var(--surface); border: 2px solid var(--edge, var(--ink)); border-radius: 14px;
-            padding: 1.5rem 1.25rem; max-width: 520px; margin-inline: auto; text-align: center;
+            position: relative;
+            background: var(--surface); border: 1px solid var(--edge, var(--line)); border-radius: 4px;
+            padding: 1.5rem 1.25rem 1.5rem 3rem; max-width: 520px; margin-inline: auto;
         }
-        .result-icon { font-size: 3.5rem; line-height: 1; }
-        .result-icon.pass { color: var(--ok-text, var(--ok)); }
-        .result-icon.fail { color: var(--bad-text, var(--bad)); }
-        .result-card h1 { font-size: clamp(1.5rem, 6vw, 2rem); margin: .75rem 0 .25rem; }
-        .result-card .lead { color: var(--muted); font-size: 1.05rem; margin: 0; }
-        .result-card hr { border-color: var(--line); opacity: 1; margin: 1.25rem 0; }
+        .result-card::before {
+            content: "";
+            position: absolute;
+            left: 17px; top: 24px; bottom: 24px;
+            width: 9px;
+            background: repeating-linear-gradient(to bottom, var(--ink) 0 5px, transparent 5px 14px);
+            opacity: .8;
+        }
 
-        .result-info {
-            margin-top: 1rem; padding: .75rem 1rem; text-align: left;
-            background: var(--paper); border: 1.5px solid var(--line); border-radius: 10px;
+        /* Pass or fail: icon plus words, so it is not colour alone */
+        .result-card h1 {
+            display: flex; align-items: center; gap: .6rem;
+            font-size: clamp(1.4rem, 5.5vw, 1.8rem); margin: 0 0 .25rem;
         }
+        .result-card h1 i { flex: none; font-size: 1.5em; line-height: 1; }
+        .result-card h1.pass i { color: var(--ok-text, var(--ok)); }
+        .result-card h1.fail i { color: var(--bad-text, var(--bad)); }
+        .result-card .lead {
+            color: var(--muted); font-size: 1.05rem; margin: 0;
+            padding-bottom: .9rem; border-bottom: 1.5px solid var(--ink);
+        }
+
+        .result-info { margin-top: .75rem; }
         .result-info-row {
             display: flex; justify-content: space-between; align-items: baseline;
-            gap: 1rem; padding: .3rem 0;
+            gap: 1rem; padding: .45rem 0; border-bottom: 1px dashed var(--line);
         }
-        .result-info-label { color: var(--muted); font-weight: 600; white-space: nowrap; }
-        .result-info-label i { margin-right: .4rem; }
+        .result-info-row:last-child { border-bottom: 0; }
+        .result-info-label { color: var(--muted); white-space: nowrap; }
         .result-info-value { font-weight: 700; text-align: right; overflow-wrap: anywhere; }
 
-        .score-label { color: var(--muted); font-weight: 600; margin: 0; }
-        .score-display { font-size: clamp(2.6rem, 12vw, 3.5rem); font-weight: 800; line-height: 1.1; }
+        .score-section { margin-top: 1rem; padding-top: 1rem; border-top: 1.5px solid var(--ink); }
+        .score-label { color: var(--muted); margin: 0; }
+        .score-display {
+            font-size: clamp(2.6rem, 12vw, 3.5rem); font-weight: 700; line-height: 1.1;
+            font-variant-numeric: tabular-nums;
+        }
         .score-display.pass { color: var(--ok-text, var(--ok)); }
         .score-display.fail { color: var(--bad-text, var(--bad)); }
-        .score-raw { color: var(--muted); font-size: 1.15rem; font-weight: 600; }
-        .pass-mark { color: var(--muted); font-size: .9rem; margin: .5rem 0 0; }
+        .score-raw { color: var(--muted); font-size: 1.1rem; }
+        .pass-mark { color: var(--muted); font-size: .9rem; margin: .6rem 0 0; }
 
-        .progress { height: 14px; border-radius: 999px; background: var(--paper); margin-top: 1rem; }
+        /* Score bar with a tick at the 50% pass mark */
+        .progress {
+            position: relative; overflow: visible;
+            height: 12px; border-radius: 0; background: var(--paper);
+            border: 1px solid var(--line); margin-top: 1rem;
+        }
+        .progress::after {
+            content: ""; position: absolute; left: 50%; top: -5px; bottom: -5px;
+            width: 2px; background: var(--ink);
+        }
+        .progress-bar { border-radius: 0; }
         .progress-bar.pass { background: var(--ok); }
         .progress-bar.fail { background: var(--bad); }
 
         .actions { display: flex; flex-direction: column; gap: .75rem; margin-top: 1.5rem; }
         .btn-brand, .btn-ghost {
             display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-            min-height: 52px; font-weight: 600; border-radius: 10px; font-size: 1rem;
+            min-height: 52px; font-weight: 700; border-radius: 6px; font-size: 1rem;
+            transition: background-color .15s, border-color .15s, color .15s;
         }
-        .btn-brand { background: var(--brand); color: #fff; border: 0; }
-        .btn-brand:hover { background: var(--brand-dark); color: #fff; }
-        .btn-ghost { border: 2px solid var(--edge, var(--ink)); color: var(--ink); background: transparent; }
-        .btn-ghost:hover { background: var(--ink); color: var(--on-ink, #fff); }
+        .btn-brand { background: var(--brand); color: #fff; border: 1.5px solid var(--brand); }
+        .btn-brand:hover { background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
+        .btn-ghost { border: 1.5px solid var(--edge, var(--ink)); color: var(--ink); background: transparent; }
+        .btn-ghost:hover { background: var(--ink); color: var(--on-ink, var(--paper)); }
 
         @media (min-width: 576px) {
             .page { padding: 3rem 0; }
-            .result-card { padding: 2rem; }
+            .result-card { padding: 2rem 2rem 2rem 3.25rem; }
         }
+        @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
     </style>
     <link rel="stylesheet" th:href="@{/css/theme.css}">
 </head>
@@ -98,55 +136,55 @@
             <div class="result-card">
 
                 <!-- Pass or fail: icon plus words, so it is not colour alone -->
-                <div th:if="${isPass}">
-                    <i class="bi bi-trophy-fill result-icon pass" aria-hidden="true"></i>
-                    <h1>Congratulations, you passed!</h1>
-                </div>
-                <div th:unless="${isPass}">
-                    <i class="bi bi-exclamation-triangle-fill result-icon fail" aria-hidden="true"></i>
-                    <h1>Better luck next time</h1>
-                </div>
+                <h1 th:if="${isPass}" class="pass">
+                    <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                    <span>Congratulations, you passed!</span>
+                </h1>
+                <h1 th:unless="${isPass}" class="fail">
+                    <i class="bi bi-x-circle-fill" aria-hidden="true"></i>
+                    <span>Better luck next time</span>
+                </h1>
 
                 <p class="lead">You have successfully submitted the exam.</p>
 
                 <!-- Who took which exam (values come from ExamController flash attributes) -->
                 <div class="result-info" th:if="${studentName != null}">
                     <div class="result-info-row">
-                        <span class="result-info-label"><i class="bi bi-person-fill" aria-hidden="true"></i>Student</span>
+                        <span class="result-info-label">Student</span>
                         <span class="result-info-value" th:text="${studentName}">Student name</span>
                     </div>
                     <div class="result-info-row" th:if="${examTitle != null}">
-                        <span class="result-info-label"><i class="bi bi-journal-text" aria-hidden="true"></i>Exam</span>
+                        <span class="result-info-label">Exam</span>
                         <span class="result-info-value" th:text="${examTitle}">Exam title</span>
                     </div>
                     <div class="result-info-row" th:if="${teacherName != null and !#strings.isEmpty(teacherName)}">
-                        <span class="result-info-label"><i class="bi bi-person-badge" aria-hidden="true"></i>Teacher</span>
+                        <span class="result-info-label">Teacher</span>
                         <span class="result-info-value" th:text="${teacherName}">Teacher name</span>
                     </div>
                 </div>
 
-                <hr>
+                <div class="score-section">
+                    <p class="score-label">Your score</p>
+                    <div class="score-display" th:classappend="${isPass ? 'pass' : 'fail'}"
+                         th:text="|${#numbers.formatDecimal(percentage, 1, 1)}%|">75.0%</div>
+                    <div class="score-raw" th:text="|${score} out of ${total} points|">15 out of 20 points</div>
 
-                <p class="score-label">Your score</p>
-                <div class="score-display" th:classappend="${isPass ? 'pass' : 'fail'}"
-                     th:text="|${#numbers.formatDecimal(percentage, 1, 1)}%|">75.0%</div>
-                <div class="score-raw" th:text="|${score} out of ${total} points|">15 out of 20 points</div>
-
-                <div class="progress" role="progressbar" aria-label="Your score"
-                     aria-valuemin="0" aria-valuemax="100"
-                     th:attr="aria-valuenow=${#numbers.formatDecimal(percentage, 1, 1, 'POINT')}">
-                    <div class="progress-bar" th:classappend="${isPass ? 'pass' : 'fail'}"
-                         th:style="|width: ${#numbers.formatDecimal(percentage, 1, 1, 'POINT')}%;|"></div>
+                    <div class="progress" role="progressbar" aria-label="Your score"
+                         aria-valuemin="0" aria-valuemax="100"
+                         th:attr="aria-valuenow=${#numbers.formatDecimal(percentage, 1, 1, 'POINT')}">
+                        <div class="progress-bar" th:classappend="${isPass ? 'pass' : 'fail'}"
+                             th:style="|width: ${#numbers.formatDecimal(percentage, 1, 1, 'POINT')}%;|"></div>
+                    </div>
+                    <p class="pass-mark">Pass mark: 50% (the tick on the bar)</p>
                 </div>
-                <p class="pass-mark">Pass mark: 50%</p>
 
                 <div class="actions">
                     <!-- 'resultId' is passed as a flash attribute from ExamController -->
                     <a th:if="${resultId != null}" th:href="@{/student/review/{id}(id=${resultId})}" class="btn btn-brand">
-                        <i class="bi bi-search"></i>Review your answers
+                        Review your answers
                     </a>
                     <a th:href="@{/student/dashboard}" class="btn btn-ghost">
-                        <i class="bi bi-house-door-fill"></i>Back to dashboard
+                        Back to dashboard
                     </a>
                 </div>
             </div>

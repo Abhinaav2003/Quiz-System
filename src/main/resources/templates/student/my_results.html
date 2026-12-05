@@ -8,29 +8,37 @@
     <script th:src="@{/js/theme.js}"></script>
     <title>My results - Online Exam System</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap"
+          rel="stylesheet">
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <style>
+        /* Same tokens as the other pages, so theme.css keeps working in dark mode. */
         :root {
-            --ink: #101828;
-            --muted: #475467;
-            --paper: #f3f5f9;
-            --surface: #ffffff;
-            --brand: #3b3fd8;
-            --brand-dark: #2b2fb0;
-            --ok: #12805c;
-            --bad: #b42318;
-            --line: #d9deea;
+            --ink: #23262b;
+            --muted: #5d636b;
+            --paper: #eceee9;
+            --surface: #fbfbf8;
+            --brand: #1d6f5f;
+            --brand-dark: #14554a;
+            --brand-light: #dcebe6;
+            --ok: #1d6f5f;
+            --bad: #b3261e;
+            --line: #d3d7d0;
         }
 
         body {
-            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            font-family: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
             color: var(--ink);
             background: var(--paper);
             min-height: 100vh;
+            line-height: 1.55;
         }
-        h1 { font-weight: 800; letter-spacing: -0.02em; }
+        h1 { font-weight: 700; letter-spacing: -0.01em; }
         :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 
         .page { padding: 1.5rem 0 2.5rem; }
@@ -39,39 +47,47 @@
 
         /* One card per attempt */
         .result-card {
-            background: var(--surface); border: 2px solid var(--edge, var(--ink)); border-radius: 14px;
+            background: var(--surface); border: 1px solid var(--line); border-radius: 4px;
             padding: 1rem; height: 100%; display: flex; flex-direction: column; gap: .75rem;
         }
-        .result-title { font-weight: 800; font-size: 1.15rem; margin: 0; overflow-wrap: anywhere; }
+        .result-title { font-weight: 700; font-size: 1.15rem; margin: 0; overflow-wrap: anywhere; }
         .result-date { color: var(--muted); margin: .15rem 0 0; }
-        .result-date i { color: var(--brand-text, var(--brand)); margin-right: .3rem; }
 
-        .score-box { background: var(--paper); border-radius: 10px; padding: .8rem; text-align: center; }
-        .score-percent { display: inline-flex; align-items: center; gap: .4rem; font-size: 1.75rem; font-weight: 800; line-height: 1.1; }
+        /* The mark, written at the bottom of the sheet */
+        .score-box {
+            border-top: 1.5px solid var(--ink);
+            padding-top: .75rem;
+        }
+        .score-percent {
+            display: inline-flex; align-items: center; gap: .4rem;
+            font-size: 1.75rem; font-weight: 700; line-height: 1.1;
+            font-variant-numeric: tabular-nums;
+        }
         .score-percent.pass { color: var(--ok-text, var(--ok)); }
         .score-percent.fail { color: var(--bad-text, var(--bad)); }
         .score-percent.na { color: var(--muted); }
-        .score-raw { color: var(--muted); font-weight: 600; }
+        .score-raw { color: var(--muted); }
 
         .btn-brand {
-            background: var(--brand); color: #fff; font-weight: 600;
-            padding: .6rem 1.1rem; border-radius: 10px; border: 0; min-height: 48px;
+            background: var(--brand); color: #fff; font-weight: 700;
+            padding: .6rem 1.1rem; border-radius: 6px; border: 1.5px solid var(--brand); min-height: 48px;
             display: inline-flex; align-items: center; justify-content: center;
+            transition: background-color .15s, border-color .15s;
         }
-        .btn-brand:hover { background: var(--brand-dark); color: #fff; }
+        .btn-brand:hover { background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
         .btn-ghost {
-            font-weight: 600; padding: .5rem 1rem; border-radius: 10px; min-height: 48px;
-            border: 2px solid var(--edge, var(--ink)); color: var(--ink); background: transparent;
+            font-weight: 700; padding: .5rem 1rem; border-radius: 6px; min-height: 48px;
+            border: 1.5px solid var(--edge, var(--ink)); color: var(--ink); background: transparent;
             display: inline-flex; align-items: center; justify-content: center;
+            transition: background-color .15s, color .15s;
         }
-        .btn-ghost:hover { background: var(--ink); color: var(--on-ink, #fff); }
+        .btn-ghost:hover { background: var(--ink); color: var(--on-ink, var(--paper)); }
 
         .empty {
-            background: var(--surface); border: 2px dashed var(--line); border-radius: 14px;
+            background: var(--surface); border: 1.5px dashed var(--line); border-radius: 4px;
             padding: 2rem 1rem; text-align: center; color: var(--muted);
         }
-        .empty i { font-size: 2.5rem; }
-        .empty h2 { font-size: 1.25rem; font-weight: 800; color: var(--ink); margin: .5rem 0 .25rem; }
+        .empty h2 { font-size: 1.25rem; font-weight: 700; color: var(--ink); margin: 0 0 .25rem; }
 
         @media (min-width: 576px) {
             .page { padding: 2.5rem 0 3rem; }
@@ -99,10 +115,10 @@
                         <p class="result-title" th:text="${result.exam.title}">Java Basics</p>
                         <p class="result-date"
                            th:if="${result.exam.teacherName != null and !#strings.isEmpty(result.exam.teacherName)}">
-                            <i class="bi bi-person-badge"></i>Teacher: <span th:text="${result.exam.teacherName}">Name</span>
+                            Teacher: <span th:text="${result.exam.teacherName}">Name</span>
                         </p>
                         <p class="result-date">
-                            <i class="bi bi-calendar-check"></i>Taken on <span th:text="${#temporals.format(result.submissionTime, 'MMM dd, yyyy')}"></span>
+                            Taken on <span th:text="${#temporals.format(result.submissionTime, 'MMM dd, yyyy')}"></span>
                         </p>
                     </div>
 
@@ -121,18 +137,17 @@
                     </div>
 
                     <a th:href="@{/student/review/{id}(id=${result.id})}" class="btn btn-ghost mt-auto">
-                        <i class="bi bi-search me-2"></i>Review answers
+                        Review answers
                     </a>
                 </div>
             </div>
         </div>
 
         <div class="empty" th:if="${#lists.isEmpty(pastResults)}">
-            <i class="bi bi-journal-x"></i>
             <h2>No results yet</h2>
             <p>You have not completed any exams yet.</p>
             <a th:href="@{/student/dashboard}" class="btn btn-brand">
-                <i class="bi bi-pencil-square me-2"></i>Find an exam to take
+                Find an exam to take
             </a>
         </div>
 

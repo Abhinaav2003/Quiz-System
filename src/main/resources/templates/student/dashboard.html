@@ -8,30 +8,43 @@
     <script th:src="@{/js/theme.js}"></script>
     <title>Student Dashboard - Online Exam System</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap"
+          rel="stylesheet">
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
     <style>
+        /* Same tokens as the other pages, so theme.css keeps working in dark mode. */
         :root {
-            --ink: #101828;
-            --muted: #475467;
-            --paper: #f3f5f9;
-            --surface: #ffffff;
-            --brand: #3b3fd8;
-            --brand-dark: #2b2fb0;
-            --ok: #12805c;
-            --bad: #b42318;
-            --line: #d9deea;
+            --ink: #23262b;
+            --muted: #5d636b;
+            --paper: #eceee9;
+            --surface: #fbfbf8;
+            --brand: #1d6f5f;
+            --brand-dark: #14554a;
+            --brand-light: #dcebe6;
+            --ok: #1d6f5f;
+            --bad: #b3261e;
+            --line: #d3d7d0;
+
+            /* chart colours: theme.css may override these */
+            --chart-line: #1d6f5f;
+            --chart-fill-area: rgba(29, 111, 95, .12);
+            --chart-point-edge: #fbfbf8;
         }
 
         body {
-            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            font-family: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
             color: var(--ink);
             background: var(--paper);
             min-height: 100vh;
+            line-height: 1.55;
         }
-        h1, h2, h3 { font-weight: 800; letter-spacing: -0.02em; }
+        h1, h2, h3 { font-weight: 700; letter-spacing: -0.01em; }
         :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 
         .page { padding: 1.5rem 0 2.5rem; }
@@ -45,74 +58,85 @@
         .welcome h1 { font-size: clamp(1.3rem, 5vw, 1.9rem); margin: 0; overflow-wrap: anywhere; }
         .welcome p { color: var(--muted); margin: 0; }
 
-        .alert { border-radius: 10px; font-weight: 600; }
+        .alert { border-radius: 4px; font-weight: 700; }
 
-        /* Stats: three across, even on phones */
-        .stat {
-            background: var(--surface); border: 2px solid var(--edge, var(--ink)); border-radius: 14px;
-            padding: .75rem .5rem; text-align: center; height: 100%;
+        /* Stats: one ruled strip, three cells, even on phones */
+        .stats {
+            background: var(--surface);
+            border: 1.5px solid var(--edge, var(--ink));
+            border-radius: 4px;
         }
-        .stat i { color: var(--brand-text, var(--brand)); font-size: 1.2rem; }
-        .stat-value { font-size: clamp(1.15rem, 5vw, 2rem); font-weight: 800; line-height: 1.15; margin-top: .15rem; }
-        .stat-label { color: var(--muted); font-weight: 600; font-size: .85rem; }
+        .stats > div + div { border-left: 1px solid var(--line); }
+        .stat { padding: .75rem .5rem; text-align: center; }
+        .stat-value {
+            font-size: clamp(1.25rem, 5vw, 2.1rem); font-weight: 700; line-height: 1.15;
+            font-variant-numeric: tabular-nums;
+        }
+        .stat-label { color: var(--muted); font-size: .85rem; }
 
         /* Panels */
         .panel {
-            background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+            background: var(--surface); border: 1px solid var(--line); border-radius: 4px;
             padding: 1rem; height: 100%;
         }
-        .panel h2 { font-size: 1.15rem; margin-bottom: .75rem; display: flex; align-items: center; gap: .5rem; }
-        .panel h2 i { color: var(--brand-text, var(--brand)); }
+        .panel h2, .section-title {
+            font-size: 1.15rem; margin-bottom: .75rem;
+        }
+        .panel h2 { padding-bottom: .6rem; border-bottom: 1.5px solid var(--ink); }
+        .section-title { margin-top: 1.5rem; }
 
         /* Available exams */
         .exam-list { list-style: none; padding: 0; margin: 0; }
-        .exam-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; padding: .8rem 0; border-top: 1px solid var(--line); }
+        .exam-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; padding: .8rem 0; border-top: 1px dashed var(--line); }
         .exam-list li:first-child { border-top: 0; padding-top: 0; }
         .exam-title { font-weight: 700; margin: 0; overflow-wrap: anywhere; }
         .exam-meta { color: var(--muted); font-size: .95rem; }
 
         .btn-brand {
-            background: var(--brand); color: #fff; font-weight: 600;
-            padding: .6rem 1.1rem; border-radius: 10px; border: 0; min-height: 44px;
+            background: var(--brand); color: #fff; font-weight: 700;
+            padding: .6rem 1.1rem; border-radius: 6px; border: 1.5px solid var(--brand); min-height: 44px;
             display: inline-flex; align-items: center; justify-content: center;
+            transition: background-color .15s, border-color .15s;
         }
-        .btn-brand:hover { background: var(--brand-dark); color: #fff; }
+        .btn-brand:hover { background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
         .btn-ghost {
-            font-weight: 600; padding: .5rem 1rem; border-radius: 10px; min-height: 44px;
-            border: 2px solid var(--edge, var(--ink)); color: var(--ink); background: transparent;
+            font-weight: 700; padding: .5rem 1rem; border-radius: 6px; min-height: 44px;
+            border: 1.5px solid var(--edge, var(--ink)); color: var(--ink); background: transparent;
             display: inline-flex; align-items: center; justify-content: center;
+            transition: background-color .15s, color .15s;
         }
-        .btn-ghost:hover { background: var(--ink); color: var(--on-ink, #fff); }
+        .btn-ghost:hover { background: var(--ink); color: var(--on-ink, var(--paper)); }
 
         /* Chart */
         .chart-box { position: relative; height: 240px; } /* needed by Chart.js */
 
         /* Past results */
         .result-card {
-            background: var(--surface); border: 2px solid var(--edge, var(--ink)); border-radius: 14px;
+            background: var(--surface); border: 1px solid var(--line); border-radius: 4px;
             padding: 1rem; height: 100%; display: flex; flex-direction: column; gap: .75rem;
         }
         .result-top { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; }
-        .result-title { font-weight: 800; margin: 0; overflow-wrap: anywhere; }
+        .result-title { font-weight: 700; margin: 0; overflow-wrap: anywhere; }
         .result-date { color: var(--muted); font-size: .95rem; margin: 0; }
+
+        /* The mark: outlined, with an icon as well as colour */
         .pct {
             flex: none; display: inline-flex; align-items: center; gap: .35rem;
-            font-weight: 800; padding: .3rem .7rem; border-radius: 999px; white-space: nowrap;
+            font-weight: 700; padding: .2rem .6rem; border-radius: 4px; white-space: nowrap;
+            border: 1.5px solid currentColor; font-variant-numeric: tabular-nums;
         }
-        .pct.pass { background: var(--ok-bg, #e8f6f0); color: var(--ok-text, var(--ok)); }
-        .pct.fail { background: var(--bad-bg, #fdecea); color: var(--bad-text, var(--bad)); }
-        .pct.na { background: var(--paper); color: var(--muted); }
-        .result-score { color: var(--muted); font-weight: 600; }
+        .pct.pass { color: var(--ok-text, var(--ok)); }
+        .pct.fail { color: var(--bad-text, var(--bad)); }
+        .pct.na { color: var(--muted); }
+        .result-score { color: var(--muted); }
         .result-score strong { color: var(--ink); }
 
         .empty { color: var(--muted); text-align: center; padding: 1.5rem .5rem; margin: 0; }
-        .empty i { font-size: 2rem; display: block; margin-bottom: .25rem; }
 
         @media (min-width: 576px) {
             .page { padding: 2.5rem 0 3rem; }
             .panel { padding: 1.25rem; }
             .stat { padding: 1rem; }
-            .stat i { font-size: 1.6rem; }
             .stat-label { font-size: 1rem; }
             .chart-box { height: 300px; }
         }
@@ -149,24 +173,21 @@
         </div>
 
         <!-- Stats -->
-        <div class="row g-2 g-sm-3 mb-3">
+        <div class="row g-0 stats mb-3">
             <div class="col-4">
                 <div class="stat">
-                    <i class="bi bi-journal-check" aria-hidden="true"></i>
                     <div class="stat-value" th:text="${totalTaken}">0</div>
                     <div class="stat-label">Exams taken</div>
                 </div>
             </div>
             <div class="col-4">
                 <div class="stat">
-                    <i class="bi bi-bar-chart-line-fill" aria-hidden="true"></i>
                     <div class="stat-value" th:text="${#numbers.formatDecimal(averageScore, 1, 1) + '%'}">0.0%</div>
                     <div class="stat-label">Average score</div>
                 </div>
             </div>
             <div class="col-4">
                 <div class="stat">
-                    <i class="bi bi-trophy-fill" aria-hidden="true"></i>
                     <div class="stat-value" th:text="${highestScore} + '%'">0%</div>
                     <div class="stat-label">Highest score</div>
                 </div>
@@ -177,10 +198,9 @@
         <div class="row g-3 mb-3">
             <div class="col-lg-5">
                 <div class="panel">
-                    <h2><i class="bi bi-pencil-square"></i>Available exams</h2>
+                    <h2>Available exams</h2>
 
                     <p class="empty" th:if="${#lists.isEmpty(availableExams)}">
-                        <i class="bi bi-emoji-smile"></i>
                         You're all caught up. No new exams are available right now.
                     </p>
 
@@ -201,7 +221,7 @@
 
             <div class="col-lg-7">
                 <div class="panel">
-                    <h2><i class="bi bi-graph-up-arrow"></i>Score history (%)</h2>
+                    <h2>Score history (%)</h2>
                     <div class="chart-box" id="chartBox">
                         <canvas id="scoreChart" role="img" aria-label="Line chart of your scores over time"></canvas>
                     </div>
@@ -210,7 +230,7 @@
         </div>
 
         <!-- Past results -->
-        <h2 class="h5 mb-3"><i class="bi bi-check-circle-fill me-2" style="color: var(--ok-text, var(--ok));"></i>Your past results</h2>
+        <h2 class="section-title">Your past results</h2>
 
         <div class="row g-3">
             <div class="col-12 col-md-6 col-xl-4" th:each="result : ${pastResults}">
@@ -244,7 +264,6 @@
         </div>
 
         <p class="empty" th:if="${#lists.isEmpty(pastResults)}">
-            <i class="bi bi-book"></i>
             You have not completed any exams yet.
         </p>
 
@@ -264,6 +283,7 @@
         const applyChartTheme = function () {
             Chart.defaults.color = css('--muted');
             Chart.defaults.borderColor = css('--line');
+            Chart.defaults.font.family = '"Atkinson Hyperlegible", system-ui, sans-serif';
         };
         applyChartTheme();
 
@@ -276,13 +296,13 @@
                     data: chartData,
                     backgroundColor: css('--chart-fill-area'),
                     borderColor: css('--chart-line'),
-                    borderWidth: 3,
+                    borderWidth: 2,
                     pointBackgroundColor: css('--chart-line'),
                     pointBorderColor: css('--chart-point-edge'),
                     pointRadius: 5,
                     pointHoverRadius: 7,
                     fill: true,
-                    tension: 0.3
+                    tension: 0 // straight segments: a score history, not a smooth curve
                 }]
             },
             options: {
@@ -330,7 +350,7 @@
         // Nothing to draw yet: show a short message instead of a blank box
         var box = document.getElementById('chartBox');
         box.style.height = 'auto';
-        box.innerHTML = '<p class="empty"><i class="bi bi-graph-up"></i>Your scores will show here after your first exam.</p>';
+        box.innerHTML = '<p class="empty">Your scores will show here after your first exam.</p>';
     }
 
     /*]]>*/

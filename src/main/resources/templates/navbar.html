@@ -12,59 +12,76 @@
   Its CSS and JS therefore live INSIDE the fragment: anything in this file's
   <head> or after </nav> is never sent to the page that uses it.
   The page must still load the Bootstrap JS bundle for the mobile menu and dropdown.
+
+  Styling note: colours come from the page's own variables (--surface, --ink,
+  --line, --brand ...), so the bar follows theme.css. Fallbacks are the light theme.
 -->
-<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark site-nav" aria-label="Main navigation">
+<nav th:fragment="navbar" class="navbar navbar-expand-lg site-nav" aria-label="Main navigation">
 
     <style>
         .site-nav {
-            --ink: #101828;
-            --brand: #3b3fd8;
-            --brand-dark: #2b2fb0;
-            background: var(--ink);
-            padding-block: .5rem;
+            background: var(--surface, #fbfbf8);
+            color: var(--ink, #23262b);
+            border-bottom: 1px solid var(--line, #d3d7d0);
+            padding-block: .4rem;
         }
         .site-nav .navbar-brand {
-            font-weight: 800; letter-spacing: -0.01em; font-size: 1.15rem;
+            color: var(--ink, #23262b);
+            font-weight: 700; font-size: 1.15rem;
             white-space: normal; /* lets a long name wrap on small phones */
         }
         .site-nav .nav-link {
-            color: #c7cde0; font-weight: 600; border-radius: 8px;
-            padding: .7rem .8rem; /* comfortable tap size */
+            color: var(--ink, #23262b); font-weight: 700; border-radius: 4px;
+            padding: .65rem .8rem; /* comfortable tap size */
         }
-        .site-nav .nav-link:hover { color: #fff; background: rgba(255, 255, 255, .08); }
-        .site-nav .nav-link.active { color: #fff; background: var(--brand); }
+        .site-nav .nav-link:hover { background: var(--brand-light, #dcebe6); color: var(--ink, #23262b); }
+        .site-nav .nav-link.active {
+            color: var(--brand-text, var(--brand, #1d6f5f));
+            background: var(--brand-light, #dcebe6);
+        }
         .site-nav .nav-link:focus-visible,
         .site-nav .navbar-toggler:focus-visible,
-        .site-nav .dropdown-item:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+        .site-nav .dropdown-item:focus-visible { outline: 3px solid var(--brand, #1d6f5f); outline-offset: 2px; }
+
+        .site-nav .navbar-toggler { border: 1.5px solid var(--ink, #23262b); border-radius: 4px; box-shadow: none; }
 
         .site-nav .navbar-profile-pic {
             width: 30px; height: 30px; border-radius: 50%;
-            object-fit: cover; margin-right: 8px; border: 1px solid #ddd;
-            background: #fff; vertical-align: middle;
+            object-fit: cover; margin-right: 8px; border: 1px solid var(--line, #d3d7d0);
+            background: var(--surface, #fbfbf8); vertical-align: middle;
         }
         .site-nav .user-name {
             display: inline-block; max-width: 12ch; overflow: hidden;
             text-overflow: ellipsis; white-space: nowrap; vertical-align: middle;
         }
-        .site-nav .dropdown-menu { border-radius: 12px; padding: .5rem; min-width: 12rem; }
-        .site-nav .dropdown-header { padding: .25rem .75rem; color: #475467; }
-        .site-nav .dropdown-item { border-radius: 8px; font-weight: 600; padding-block: .6rem; }
+        .site-nav .dropdown-menu {
+            border: 1px solid var(--line, #d3d7d0); border-radius: 6px;
+            padding: .35rem; min-width: 12rem;
+        }
+        .site-nav .dropdown-header { padding: .25rem .75rem; color: var(--muted, #5d636b); }
+        .site-nav .dropdown-item { border-radius: 4px; font-weight: 700; padding-block: .55rem; }
         .site-nav form.logout-form { margin: 0; }
         .site-nav form.logout-form .dropdown-item { width: 100%; text-align: left; background: none; border: 0; }
 
         /* Create account is the main action for guests */
-        .site-nav .nav-cta { background: var(--brand); color: #fff; }
-        .site-nav .nav-cta:hover { background: var(--brand-dark); color: #fff; }
+        .site-nav .nav-cta {
+            background: var(--brand, #1d6f5f); color: #fff;
+            border: 1.5px solid var(--brand, #1d6f5f);
+            padding-block: calc(.65rem - 1.5px);
+        }
+        .site-nav .nav-cta:hover {
+            background: var(--brand-dark, #14554a); border-color: var(--brand-dark, #14554a); color: #fff;
+        }
+
+        /* Dark theme: the toggler icon is a dark SVG, so flip it */
+        html[data-bs-theme="dark"] .site-nav .navbar-toggler-icon { filter: invert(1); }
+        html[data-bs-theme="dark"] .site-nav .dropdown-menu { box-shadow: 0 10px 30px rgba(0, 0, 0, .45); }
 
         /* Phones and tablets: menu is stacked, so give it some room */
         @media (max-width: 991.98px) {
             .site-nav .navbar-collapse { padding-top: .5rem; }
             .site-nav .nav-cta { text-align: center; margin-top: .25rem; }
-            .site-nav .dropdown-menu { background: rgba(255, 255, 255, .06); border: 0; }
-            .site-nav .dropdown-item,
-            .site-nav .dropdown-header { color: #c7cde0; }
-            .site-nav .dropdown-item:hover { background: rgba(255, 255, 255, .08); color: #fff; }
-            .site-nav .dropdown-divider { border-color: rgba(255, 255, 255, .15); }
+            .site-nav .dropdown-menu { background: transparent; border: 0; padding-left: .5rem; }
         }
     </style>
 
@@ -120,7 +137,7 @@
                         <svg th:if="${globalProfilePicUrl == null}"
                              xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
                              class="navbar-profile-pic" viewBox="0 0 16 16" aria-hidden="true"
-                             style="color:#475467;">
+                             style="color:var(--muted, #5d636b);">
                             <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/>
                             <path fill-rule="evenodd"
                                   d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8zm8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1z"/>

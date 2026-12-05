@@ -7,98 +7,143 @@
     <script th:src="@{/js/theme.js}"></script>
     <title th:text="|Review: ${exam.title}|">Review exam</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap"
+          rel="stylesheet">
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <style>
+        /*
+         * The review page is the exam sheet after marking: the right answer is a
+         * filled green bubble, a wrong answer of yours is a red bubble with the
+         * text struck through. Each option also carries a written tag, so the
+         * meaning never depends on colour alone.
+         * Same tokens as the other pages, so theme.css keeps working in dark mode.
+         */
         :root {
-            --ink: #101828;
-            --muted: #475467;
-            --paper: #f3f5f9;
-            --surface: #ffffff;
-            --brand: #3b3fd8;
-            --brand-dark: #2b2fb0;
-            --ok: #12805c;
-            --bad: #b42318;
-            --line: #d9deea;
+            --ink: #23262b;
+            --muted: #5d636b;
+            --paper: #eceee9;
+            --surface: #fbfbf8;
+            --brand: #1d6f5f;
+            --brand-dark: #14554a;
+            --brand-light: #dcebe6;
+            --ok: #1d6f5f;
+            --bad: #b3261e;
+            --line: #d3d7d0;
         }
 
         body {
-            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            font-family: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
             color: var(--ink);
             background: var(--paper);
             min-height: 100vh;
+            line-height: 1.55;
         }
-        h1 { font-weight: 800; letter-spacing: -0.02em; }
+        h1 { font-weight: 700; letter-spacing: -0.01em; }
         :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 
         .page { padding: 1.5rem 0 2.5rem; }
         .narrow { max-width: 760px; margin-inline: auto; }
 
-        .back-link a { color: var(--brand-text, var(--brand)); font-weight: 600; text-decoration: none; display: inline-block; padding: .25rem 0; }
-        .back-link a:hover { text-decoration: underline; }
+        .back-link a {
+            color: var(--brand-text, var(--brand)); font-weight: 700; display: inline-block; padding: .25rem 0;
+            text-decoration: underline; text-underline-offset: 3px;
+        }
+        .back-link a:hover { text-decoration-thickness: 2px; }
 
         /* Summary */
         .summary {
-            background: var(--surface); border: 2px solid var(--edge, var(--ink)); border-radius: 14px;
+            background: var(--surface); border: 1px solid var(--edge, var(--line)); border-radius: 4px;
+            border-bottom: 1.5px solid var(--ink);
             padding: 1.25rem; margin: .5rem 0 1.25rem;
             display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;
         }
         .summary h1 { font-size: clamp(1.4rem, 5vw, 1.9rem); margin: 0; overflow-wrap: anywhere; }
         .summary .sub { color: var(--muted); margin: .15rem 0 0; }
-        .score-label { color: var(--muted); font-weight: 600; margin: 0; }
-        .score-value { font-size: 2.25rem; font-weight: 800; line-height: 1.1; display: inline-flex; align-items: center; gap: .4rem; }
+        .score-label { color: var(--muted); margin: 0; }
+        .score-value {
+            font-size: 2.25rem; font-weight: 700; line-height: 1.1;
+            display: inline-flex; align-items: center; gap: .4rem; font-variant-numeric: tabular-nums;
+        }
         .score-value.pass { color: var(--ok-text, var(--ok)); }
         .score-value.fail { color: var(--bad-text, var(--bad)); }
-        .score-pct { color: var(--muted); font-weight: 600; }
+        .score-pct { color: var(--muted); }
 
-        /* Legend */
+        /* Legend: small bubbles, same as the ones on each option */
         .legend { display: flex; flex-wrap: wrap; gap: .35rem 1.25rem; color: var(--muted); font-size: .9rem; margin-bottom: 1rem; }
-        .legend i.ok { color: var(--ok-text, var(--ok)); }
-        .legend i.bad { color: var(--bad-text, var(--bad)); }
+        .legend span { display: inline-flex; align-items: center; gap: .4rem; }
+        .legend i { display: inline-block; width: .9rem; height: .9rem; border-radius: 50%; }
+        .legend i.ok { background: var(--ok); }
+        .legend i.bad { background: var(--bad); }
 
-        /* Question */
+        /* Question: a sheet with timing marks */
         .question-card {
-            background: var(--surface); border: 2px solid var(--edge, var(--ink)); border-radius: 14px;
-            padding: 1.1rem; margin-bottom: 1rem;
+            position: relative;
+            counter-reset: opt;
+            background: var(--surface); border: 1px solid var(--line); border-radius: 4px;
+            padding: 1.1rem 1.1rem 1.1rem 3rem; margin-bottom: 1rem;
         }
-        .q-head { color: var(--muted); font-weight: 700; margin: 0 0 .4rem; }
-        .q-text { font-size: 1.1rem; font-weight: 700; margin: 0 0 1rem; overflow-wrap: anywhere; }
+        .question-card::before {
+            content: "";
+            position: absolute;
+            left: 17px; top: 20px; bottom: 20px;
+            width: 9px;
+            background: repeating-linear-gradient(to bottom, var(--ink) 0 5px, transparent 5px 14px);
+            opacity: .8;
+        }
+        .q-head {
+            color: var(--muted); font-weight: 700; margin: 0 0 .75rem;
+            padding-bottom: .6rem; border-bottom: 1.5px solid var(--ink);
+        }
+        .q-text { font-size: 1.1rem; font-weight: 700; margin: 0 0 .6rem; overflow-wrap: anywhere; }
 
-        /* Options: colour plus an icon plus a text tag */
+        /* Options: a bubble, the text, and a written tag */
         .review-option {
-            display: flex; align-items: flex-start; gap: .75rem;
-            padding: .75rem .9rem; margin-bottom: .6rem;
-            border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface);
+            counter-increment: opt;
+            display: flex; align-items: flex-start; gap: .9rem;
+            padding: .6rem .4rem;
+            border-bottom: 1px dashed var(--line);
             overflow-wrap: anywhere;
         }
-        .review-option:last-of-type { margin-bottom: 0; }
-        .review-option .opt-icon { flex: none; font-size: 1.15rem; line-height: 1.4; color: var(--muted); }
-        .review-option.correct { border-color: var(--ok); background: var(--ok-bg, #e8f6f0); }
-        .review-option.correct .opt-icon { color: var(--ok-text, var(--ok)); }
-        .review-option.wrong { border-color: var(--bad); background: var(--bad-bg, #fdecea); }
-        .review-option.wrong .opt-icon { color: var(--bad-text, var(--bad)); }
-        .tag { display: block; font-size: .875rem; font-weight: 800; margin-top: .15rem; }
+        .review-option:last-of-type { border-bottom: 0; }
+
+        .bubble {
+            flex: none;
+            display: grid; place-items: center;
+            width: 30px; height: 30px;
+            border: 1.5px solid var(--ink); border-radius: 50%;
+            font-size: .8rem; font-weight: 700;
+        }
+        .bubble::after { content: counter(opt, upper-alpha); }
+
+        .review-option.correct .bubble { background: var(--ok); border-color: var(--ok); color: #fff; }
+        .review-option.wrong .bubble { background: var(--bad); border-color: var(--bad); color: #fff; }
+        .review-option.wrong .opt-text { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+
+        .opt-body { padding-top: .2rem; }
+        .tag { display: block; font-size: .875rem; font-weight: 700; margin-top: .15rem; }
         .correct .tag { color: var(--ok-text, var(--ok)); }
         .wrong .tag { color: var(--bad-text, var(--bad)); }
 
-        .unanswered {
-            color: var(--muted); font-style: italic; margin: .9rem 0 0;
-            display: flex; gap: .5rem; align-items: baseline;
-        }
+        .unanswered { color: var(--muted); margin: .9rem 0 0; padding-top: .6rem; border-top: 1px dashed var(--line); }
 
         .btn-brand {
-            background: var(--brand); color: #fff; font-weight: 600; border: 0; border-radius: 10px;
-            min-height: 52px; display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-            padding: .6rem 1.4rem;
+            background: var(--brand); color: #fff; font-weight: 700; border: 1.5px solid var(--brand); border-radius: 6px;
+            min-height: 52px; display: inline-flex; align-items: center; justify-content: center;
+            padding: .6rem 1.4rem; transition: background-color .15s, border-color .15s;
         }
-        .btn-brand:hover { background: var(--brand-dark); color: #fff; }
+        .btn-brand:hover { background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
 
         @media (min-width: 576px) {
             .page { padding: 2.5rem 0 3rem; }
-            .question-card { padding: 1.5rem; }
+            .question-card { padding: 1.5rem 1.5rem 1.5rem 3.25rem; }
             .summary { padding: 1.5rem; }
         }
+        @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
     </style>
     <link rel="stylesheet" th:href="@{/css/theme.css}">
 </head>
@@ -110,7 +155,7 @@
     <div class="container narrow">
 
         <div class="back-link">
-            <a th:href="@{/student/my-results}"><i class="bi bi-arrow-left me-1"></i>Back to results</a>
+            <a th:href="@{/student/my-results}">Back to results</a>
         </div>
 
         <!-- Summary -->
@@ -136,8 +181,8 @@
         </div>
 
         <p class="legend" aria-hidden="true">
-            <span><i class="bi bi-check-circle-fill ok"></i> Correct answer</span>
-            <span><i class="bi bi-x-circle-fill bad"></i> Your wrong answer</span>
+            <span><i class="ok"></i> Correct answer</span>
+            <span><i class="bad"></i> Your wrong answer</span>
         </p>
 
         <!-- Questions -->
@@ -150,10 +195,9 @@
 
                 <div class="review-option"
                      th:classappend="${question.correctAnswer == 1 ? 'correct' : (studentOpt == 1 ? 'wrong' : '')}">
-                    <i class="bi opt-icon" aria-hidden="true"
-                       th:classappend="${question.correctAnswer == 1 ? 'bi-check-circle-fill' : (studentOpt == 1 ? 'bi-x-circle-fill' : 'bi-circle')}"></i>
-                    <div>
-                        <span th:text="${question.option1}">Option 1</span>
+                    <span class="bubble" aria-hidden="true"></span>
+                    <div class="opt-body">
+                        <span class="opt-text" th:text="${question.option1}">Option 1</span>
                         <span class="tag" th:if="${question.correctAnswer == 1 and studentOpt == 1}">Your answer (correct)</span>
                         <span class="tag" th:if="${question.correctAnswer == 1 and studentOpt != 1}">Correct answer</span>
                         <span class="tag" th:if="${question.correctAnswer != 1 and studentOpt == 1}">Your answer</span>
@@ -162,10 +206,9 @@
 
                 <div class="review-option"
                      th:classappend="${question.correctAnswer == 2 ? 'correct' : (studentOpt == 2 ? 'wrong' : '')}">
-                    <i class="bi opt-icon" aria-hidden="true"
-                       th:classappend="${question.correctAnswer == 2 ? 'bi-check-circle-fill' : (studentOpt == 2 ? 'bi-x-circle-fill' : 'bi-circle')}"></i>
-                    <div>
-                        <span th:text="${question.option2}">Option 2</span>
+                    <span class="bubble" aria-hidden="true"></span>
+                    <div class="opt-body">
+                        <span class="opt-text" th:text="${question.option2}">Option 2</span>
                         <span class="tag" th:if="${question.correctAnswer == 2 and studentOpt == 2}">Your answer (correct)</span>
                         <span class="tag" th:if="${question.correctAnswer == 2 and studentOpt != 2}">Correct answer</span>
                         <span class="tag" th:if="${question.correctAnswer != 2 and studentOpt == 2}">Your answer</span>
@@ -174,10 +217,9 @@
 
                 <div class="review-option"
                      th:classappend="${question.correctAnswer == 3 ? 'correct' : (studentOpt == 3 ? 'wrong' : '')}">
-                    <i class="bi opt-icon" aria-hidden="true"
-                       th:classappend="${question.correctAnswer == 3 ? 'bi-check-circle-fill' : (studentOpt == 3 ? 'bi-x-circle-fill' : 'bi-circle')}"></i>
-                    <div>
-                        <span th:text="${question.option3}">Option 3</span>
+                    <span class="bubble" aria-hidden="true"></span>
+                    <div class="opt-body">
+                        <span class="opt-text" th:text="${question.option3}">Option 3</span>
                         <span class="tag" th:if="${question.correctAnswer == 3 and studentOpt == 3}">Your answer (correct)</span>
                         <span class="tag" th:if="${question.correctAnswer == 3 and studentOpt != 3}">Correct answer</span>
                         <span class="tag" th:if="${question.correctAnswer != 3 and studentOpt == 3}">Your answer</span>
@@ -186,10 +228,9 @@
 
                 <div class="review-option"
                      th:classappend="${question.correctAnswer == 4 ? 'correct' : (studentOpt == 4 ? 'wrong' : '')}">
-                    <i class="bi opt-icon" aria-hidden="true"
-                       th:classappend="${question.correctAnswer == 4 ? 'bi-check-circle-fill' : (studentOpt == 4 ? 'bi-x-circle-fill' : 'bi-circle')}"></i>
-                    <div>
-                        <span th:text="${question.option4}">Option 4</span>
+                    <span class="bubble" aria-hidden="true"></span>
+                    <div class="opt-body">
+                        <span class="opt-text" th:text="${question.option4}">Option 4</span>
                         <span class="tag" th:if="${question.correctAnswer == 4 and studentOpt == 4}">Your answer (correct)</span>
                         <span class="tag" th:if="${question.correctAnswer == 4 and studentOpt != 4}">Correct answer</span>
                         <span class="tag" th:if="${question.correctAnswer != 4 and studentOpt == 4}">Your answer</span>
@@ -198,7 +239,7 @@
 
                 <!-- Unanswered -->
                 <p th:if="${studentOpt == 0 or studentOpt == null}" class="unanswered">
-                    <i class="bi bi-exclamation-circle"></i>You did not answer this question.
+                    You did not answer this question.
                 </p>
 
             </th:block>
@@ -206,7 +247,7 @@
 
         <div class="text-center mt-4">
             <a th:href="@{/student/my-results}" class="btn btn-brand w-100">
-                <i class="bi bi-arrow-left-circle"></i>Back to results
+                Back to results
             </a>
         </div>
 

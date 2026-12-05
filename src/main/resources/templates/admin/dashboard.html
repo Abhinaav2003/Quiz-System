@@ -8,64 +8,91 @@
     <script th:src="@{/js/theme.js}"></script>
     <title>Admin Dashboard - Online Exam System</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap"
+          rel="stylesheet">
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
     <style>
+        /* Same tokens as the other pages, so theme.css keeps working in dark mode. */
         :root {
-            --ink: #101828;
-            --muted: #475467;
-            --paper: #f3f5f9;
-            --surface: #ffffff;
-            --brand: #3b3fd8;
-            --line: #d9deea;
+            --ink: #23262b;
+            --muted: #5d636b;
+            --paper: #eceee9;
+            --surface: #fbfbf8;
+            --brand: #1d6f5f;
+            --brand-light: #dcebe6;
+            --line: #d3d7d0;
+
+            /* chart colours: theme.css may override these */
+            --chart-fill-bar: #1d6f5f;
+            --chart-line: #1d6f5f;
         }
 
         body {
-            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            font-family: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
             color: var(--ink);
             background: var(--paper);
+            line-height: 1.55;
         }
-        h1, h2, h3 { font-weight: 800; letter-spacing: -0.02em; }
+        h1, h2, h3 { font-weight: 700; letter-spacing: -0.01em; }
         :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 
         .page { padding: 1.5rem 0 2.5rem; }
         .page h1 { font-size: clamp(1.5rem, 5vw, 2rem); margin-bottom: .25rem; }
         .page .sub { color: var(--muted); margin-bottom: 1.25rem; }
 
-        /* Stat cards */
-        .stat {
-            background: var(--surface); border: 2px solid var(--edge, var(--ink)); border-radius: 14px;
-            padding: .9rem 1rem; height: 100%;
+        /* Stats: one ruled strip. Two across on phones, four on desktop. */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1px;
+            background: var(--line);
+            border: 1.5px solid var(--edge, var(--ink));
+            border-radius: 4px;
+            overflow: hidden;
         }
-        .stat-top { display: flex; justify-content: space-between; align-items: center; color: var(--brand-text, var(--brand)); font-size: 1.3rem; }
-        .stat-value { font-size: clamp(1.6rem, 6vw, 2.2rem); font-weight: 800; line-height: 1.1; margin-top: .25rem; }
-        .stat-label { color: var(--muted); font-weight: 600; font-size: .95rem; }
+        .stat { background: var(--surface); padding: .9rem 1rem; }
+        .stat-value {
+            font-size: clamp(1.6rem, 6vw, 2.2rem); font-weight: 700; line-height: 1.1;
+            font-variant-numeric: tabular-nums;
+        }
+        .stat-label { color: var(--muted); font-size: .95rem; }
 
         /* Panels */
         .panel {
-            background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+            background: var(--surface); border: 1px solid var(--line); border-radius: 4px;
             padding: 1rem; height: 100%;
         }
-        .panel h2 { font-size: 1.15rem; margin-bottom: .75rem; }
+        .panel h2 {
+            font-size: 1.15rem; margin-bottom: .75rem; padding-bottom: .6rem;
+            border-bottom: 1.5px solid var(--ink);
+        }
 
         .chart-box { position: relative; height: 260px; } /* needed by Chart.js */
         .chart-empty { color: var(--muted); margin: 0; padding: 2rem 0; text-align: center; }
 
         .action-list { list-style: none; padding: 0; margin: 0; }
-        .action-list li + li { border-top: 1px solid var(--line); }
+        .action-list li + li { border-top: 1px dashed var(--line); }
         .action-list a {
-            display: flex; align-items: center; gap: .75rem; min-height: 52px; /* easy to tap */
-            color: var(--ink); text-decoration: none; font-weight: 600;
+            display: flex; align-items: center; min-height: 52px; /* easy to tap */
+            padding: 0 .4rem;
+            color: var(--ink); text-decoration: none; font-weight: 700;
+            transition: background-color .15s;
         }
-        .action-list a:hover { color: var(--brand-text, var(--brand)); }
-        .action-list i { color: var(--brand-text, var(--brand)); font-size: 1.2rem; }
+        .action-list a:hover { background: var(--brand-light); color: var(--brand-text, var(--brand)); }
 
         @media (min-width: 576px) {
             .page { padding: 2.5rem 0 3rem; }
             .panel { padding: 1.25rem; }
             .chart-box { height: 340px; }
+        }
+        @media (min-width: 992px) {
+            .stats { grid-template-columns: repeat(4, 1fr); }
         }
         @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
     </style>
@@ -82,34 +109,22 @@
         <p class="sub">Here is a summary of your platform.</p>
 
         <!-- Stats: 2 per row on phones, 4 on desktop -->
-        <div class="row g-3">
-            <div class="col-6 col-lg-3">
-                <div class="stat">
-                    <div class="stat-top"><i class="bi bi-people-fill" aria-hidden="true"></i></div>
-                    <div class="stat-value" th:text="${totalStudents}">0</div>
-                    <div class="stat-label">Students</div>
-                </div>
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value" th:text="${totalStudents}">0</div>
+                <div class="stat-label">Students</div>
             </div>
-            <div class="col-6 col-lg-3">
-                <div class="stat">
-                    <div class="stat-top"><i class="bi bi-journal-text" aria-hidden="true"></i></div>
-                    <div class="stat-value" th:text="${totalExams}">0</div>
-                    <div class="stat-label">Exams</div>
-                </div>
+            <div class="stat">
+                <div class="stat-value" th:text="${totalExams}">0</div>
+                <div class="stat-label">Exams</div>
             </div>
-            <div class="col-6 col-lg-3">
-                <div class="stat">
-                    <div class="stat-top"><i class="bi bi-question-circle-fill" aria-hidden="true"></i></div>
-                    <div class="stat-value" th:text="${totalQuestions}">0</div>
-                    <div class="stat-label">Questions</div>
-                </div>
+            <div class="stat">
+                <div class="stat-value" th:text="${totalQuestions}">0</div>
+                <div class="stat-label">Questions</div>
             </div>
-            <div class="col-6 col-lg-3">
-                <div class="stat">
-                    <div class="stat-top"><i class="bi bi-card-checklist" aria-hidden="true"></i></div>
-                    <div class="stat-value" th:text="${totalSubmissions}">0</div>
-                    <div class="stat-label">Submissions</div>
-                </div>
+            <div class="stat">
+                <div class="stat-value" th:text="${totalSubmissions}">0</div>
+                <div class="stat-label">Submissions</div>
             </div>
         </div>
 
@@ -128,9 +143,9 @@
                 <div class="panel">
                     <h2>Quick actions</h2>
                     <ul class="action-list">
-                        <li><a th:href="@{/admin/manage-exams}"><i class="bi bi-pencil-square"></i>Manage exams</a></li>
-                        <li><a th:href="@{/admin/students}"><i class="bi bi-people-fill"></i>Manage students</a></li>
-                        <li><a th:href="@{/admin/exam/add}"><i class="bi bi-plus-circle-fill"></i>Create new exam</a></li>
+                        <li><a th:href="@{/admin/manage-exams}">Manage exams</a></li>
+                        <li><a th:href="@{/admin/students}">Manage students</a></li>
+                        <li><a th:href="@{/admin/exam/add}">Create new exam</a></li>
                     </ul>
                 </div>
             </div>
@@ -152,6 +167,7 @@
         const applyChartTheme = function () {
             Chart.defaults.color = css('--muted');
             Chart.defaults.borderColor = css('--line');
+            Chart.defaults.font.family = '"Atkinson Hyperlegible", system-ui, sans-serif';
         };
         applyChartTheme();
 
@@ -165,7 +181,7 @@
                     backgroundColor: css('--chart-fill-bar'),
                     borderColor: css('--chart-line'),
                     borderWidth: 1,
-                    borderRadius: 4
+                    borderRadius: 0
                 }]
             },
             options: {
